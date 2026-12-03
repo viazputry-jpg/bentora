@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bentora ThermoBox · Interaktif</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div id="top">
+  <div class="brand" id="brandHome">
+    <div class="blogo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+        <rect x="3" y="10" width="18" height="10" rx="2.5" fill="#fff"/>
+        <rect x="3" y="14" width="18" height="2" fill="#F59E5B"/>
+        <path d="M8 5.5c0 1.2-1 1.6-1 2.8M12 5c0 1.2-1 1.6-1 2.8M16 5.5c0 1.2-1 1.6-1 2.8" stroke="#F59E5B" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="btext"><b>Bentora <span>ThermoBox</span></b><small>Makan Hangat, Di Mana Saja.</small></div>
+  </div>
+  <div class="sp"></div>
+  <div id="navright">
+    <div class="tabs">
+      <button class="tab" id="tabView">Rakit &amp; Bongkar</button>
+      <button class="tab" id="tabSim">Simulasi</button>
+    </div>
+    <button class="ghost" id="btnHome">Beranda</button>
+  </div>
+</div>
+
+<!-- ================= LANDING ================= -->
+<div id="home">
+  <div class="hwrap">
+    <div class="eyebrow"><span class="dot"></span> Self-Heating Lunch Box · Stainless 304</div>
+    <h1 class="htitle">Makan Hangat,<br><span>Di Mana Saja.</span></h1>
+    <p class="hsub">Kotak bekal pemanas mandiri bertenaga baterai. Jelajahi komponennya dalam 3D atau lihat simulasi cara kerjanya.</p>
+
+    <div class="stage">
+      <div class="ring"></div>
+      <div class="disc"></div>
+      <div class="blob b1"></div><div class="blob b2"></div>
+      <div class="shadow"></div>
+      <div class="swingwrap"><div class="swing" id="heroSwing"><img src="assets/hero.png" alt="Bentora ThermoBox"></div></div>
+    </div>
+
+    <div class="hbtns">
+      <button class="bigbtn pr" id="goView">
+        <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>
+        <span class="tx">Rakit &amp; Bongkar<small>Bedah 3D tiap komponen</small></span>
+      </button>
+      <button class="bigbtn" id="goSim">
+        <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1456D9" stroke-width="2"><path d="M12 3c0 3-3 4-3 7a3 3 0 0 0 6 0c0-3-3-4-3-7z"/><path d="M6 21h12"/></svg></span>
+        <span class="tx">Simulasi Pemanasan<small>Lihat cara kerjanya</small></span>
+      </button>
+    </div>
+
+    <div class="chips">
+      <span class="chip2"><b>190×130×72</b> mm</span>
+      <span class="chip2">PTC <b>10–20W</b> self-regulating</span>
+      <span class="chip2">Li-Po <b>2500mAh</b> · USB-C</span>
+      <span class="chip2">Target <b>45–55°C</b></span>
+    </div>
+
+    <div class="gallery">
+      <div class="gcard">
+        <h4>Isi di Dalam</h4>
+        <p>Susunan berlapis: pelat panas, PTC, baterai, BMS, dan port USB-C.</p>
+        <div class="imgbox"><img src="assets/exploded.jpg" alt="Exploded view"></div>
+      </div>
+      <div class="gcard">
+        <h4>Wadah Stainless Steel 304</h4>
+        <p>Food-grade, bebas BPA, dengan tutup PP transparan & gasket silikon.</p>
+        <div class="imgbox"><img src="assets/tray.jpg" alt="Stainless tray"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= VIEWER ================= -->
+<div id="viewPage">
+<canvas id="c" class="v-only"></canvas>
+<div id="toolbar" class="v-only">
+  <button class="btn" id="bExp">Bongkar Semua</button>
+  <button class="btn pr" id="bAsm">Rakit</button>
+</div>
+<div id="sb" class="v-only">
+  <h3>Komponen</h3>
+  <div id="ll"></div>
+  <div class="help">
+    <b>Cara pakai</b><br>· Hover komponen untuk lihat detail<br>· Klik layer / model untuk melepas<br>· Drag untuk putar · Scroll untuk zoom
+  </div>
+  <div class="help">
+    <b>Indikator LED</b>
+    <div class="legrow"><span class="legdot" style="background:#ff3b3b"></span> Merah: sedang mengisi daya</div>
+    <div class="legrow"><span class="legdot" style="background:#20b24b"></span> Hijau: makanan siap (45–55°C)</div>
+    <div class="legrow"><span class="legdot" style="background:#fff;border:1px solid var(--bd)"></span> Putih: pemanasan aktif</div>
+    <b>Tombol</b><br>· Power: tekan 1× mulai panas, tekan lagi berhenti<br>· Katup uap: geser atur pelepasan uap
+  </div>
+</div>
+<div id="tip" class="v-only">
+  <div class="tn" id="tname"></div>
+  <span class="tl" id="tlayer"></span>
+  <div class="td" id="tdesc"></div>
+  <div class="ts" id="tspec"></div>
+</div>
+<div id="specbar" class="v-only">
+  <span class="dim">190 × 130 × 72 mm</span>
+  <span class="sp2">PTC 10–20W · Self-regulating</span>
+  <span class="sp2">Li-Po 3.7V · 2500mAh · USB-C</span>
+  <span class="sp2">BMS + NTC + Thermal Cutoff + Fuse</span>
+  <span class="sp2">Target 45–55°C · 10–15 mnt/sesi</span>
+</div>
+<div id="hint" class="v-only">Hover komponen untuk detail<br>Drag untuk putar · Scroll untuk zoom</div>
+</div>
+
+<!-- ================= SIMULATION ================= -->
+<div id="sim">
+  <div class="simwrap">
+    <div class="simhead">
+      <h2>Simulasi Pemanasan</h2>
+      <p>Lihat apa yang terjadi di dalam ThermoBox saat tombol power ditekan.</p>
+    </div>
+    <div class="simgrid">
+      <div class="card stage2">
+        <svg viewBox="0 0 440 400" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="glow" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="#ffb062" stop-opacity=".95"/><stop offset="100%" stop-color="#ffb062" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="lidg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#dbeafe" stop-opacity=".55"/><stop offset="100%" stop-color="#dbeafe" stop-opacity=".25"/>
+            </linearGradient>
+          </defs>
+          <g id="steam" opacity="0" transform="translate(220,120)">
+            <path d="M0 0 q-7 -9 0 -18 q7 -9 0 -18" stroke="#9fb4cf" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M-20 0 q-7 -9 0 -18 q7 -9 0 -18" stroke="#b7c6dc" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M20 0 q-7 -9 0 -18 q7 -9 0 -18" stroke="#b7c6dc" stroke-width="4" fill="none" stroke-linecap="round"/>
+          </g>
+          <rect x="95" y="118" width="250" height="26" rx="10" fill="url(#lidg)" stroke="#9db8e0"/>
+          <rect x="200" y="108" width="40" height="12" rx="5" fill="#cfe0f7" stroke="#9db8e0"/>
+          <text x="352" y="128" font-size="11" font-family="Inter" fill="#64748B">Katup uap</text>
+          <rect x="100" y="146" width="240" height="96" rx="12" fill="#eef3fb" stroke="#9fa9bd"/>
+          <line x1="245" y1="152" x2="245" y2="236" stroke="#c2ccdc" stroke-width="3"/>
+          <ellipse cx="172" cy="214" rx="58" ry="24" fill="#efe9d8"/>
+          <circle cx="150" cy="206" r="4" fill="#f6f1e2"/><circle cx="175" cy="202" r="4" fill="#f6f1e2"/><circle cx="196" cy="208" r="4" fill="#f6f1e2"/><circle cx="162" cy="214" r="4" fill="#f6f1e2"/>
+          <circle cx="285" cy="212" r="13" fill="#2fa33d"/><circle cx="305" cy="216" r="11" fill="#39b347"/>
+          <rect x="296" y="196" width="22" height="9" rx="4" fill="#ff9a3c"/>
+          <text x="150" y="168" font-size="11" font-family="Inter" fill="#334155">Makanan</text>
+          <rect x="104" y="246" width="232" height="9" rx="4" fill="#c4c9d0" stroke="#aeb4bd"/>
+          <text x="340" y="254" font-size="10" font-family="Inter" fill="#64748B">Pelat Al</text>
+          <g id="heatwaves" opacity="0">
+            <path d="M160 246 q10 -8 20 0" stroke="#F59E5B" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M210 246 q10 -8 20 0" stroke="#F59E5B" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M260 246 q10 -8 20 0" stroke="#F59E5B" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </g>
+          <ellipse id="ptcGlowBg" cx="220" cy="266" rx="95" ry="40" fill="url(#glow)" opacity="0"/>
+          <rect x="165" y="258" width="110" height="16" rx="5" fill="#e8a765" stroke="#d08c47"/>
+          <text x="220" y="270" font-size="9.5" font-family="Inter" fill="#5c3a16" text-anchor="middle">PTC</text>
+          <rect x="95" y="282" width="250" height="68" rx="13" fill="#ffffff" stroke="#0B1F4B" stroke-opacity=".25"/>
+          <rect x="112" y="296" width="150" height="24" rx="5" fill="#1456D9" opacity=".85"/>
+          <text x="187" y="312" font-size="9.5" font-family="Inter" fill="#fff" text-anchor="middle">Baterai Li-Po</text>
+          <rect x="274" y="296" width="56" height="18" rx="4" fill="#2a9d4e"/>
+          <text x="302" y="309" font-size="8.5" font-family="Inter" fill="#fff" text-anchor="middle">BMS</text>
+          <rect x="274" y="320" width="34" height="12" rx="3" fill="#1a1c20"/><text x="314" y="330" font-size="8" font-family="Inter" fill="#64748B">USB-C</text>
+          <circle id="svgLedR" cx="120" cy="338" r="6" fill="#dfe5ee"/>
+          <circle id="svgLedG" cx="140" cy="338" r="6" fill="#dfe5ee"/>
+          <circle id="svgLedW" cx="160" cy="338" r="6" fill="#dfe5ee"/>
+          <text x="120" y="334" font-size="7.5" font-family="Inter" fill="#94a3b8" text-anchor="middle">LED</text>
+          <circle cx="325" cy="338" r="8" fill="#0B1F4B"/><circle cx="325" cy="338" r="3.2" fill="#1456D9"/>
+          <text x="325" y="360" font-size="8" font-family="Inter" fill="#64748B" text-anchor="middle">Power</text>
+        </svg>
+      </div>
+
+      <div class="card panel">
+        <div class="phead">
+          <div class="chip" id="simStatus"><span class="cdot"></span><span id="simStatusT">Siaga</span></div>
+          <div class="tempbig"><span class="num" id="simTemp">28</span><span class="u">°C</span></div>
+        </div>
+        <div class="tgtchip" style="text-align:right;margin-top:-4px">target 45–55°C · permukaan luar &lt;45°C</div>
+        <div class="rowlbl"><span>Suhu makanan</span><span id="simTempLbl">28°C / 50°C</span></div>
+        <div class="track"><div class="fillT" id="tempFill"></div></div>
+        <div class="rowlbl"><span id="simEst">Estimasi ± 12 menit</span><span id="simElapsed">menit 0 / 12</span></div>
+        <div class="track"><div class="fillP" id="timeFill"></div></div>
+        <div class="ledbar">
+          <div class="ledpill"><span class="ledc led-r" id="pLedR"></span>Merah<br>Isi daya</div>
+          <div class="ledpill"><span class="ledc led-w" id="pLedW"></span>Putih<br>Memanaskan</div>
+          <div class="ledpill"><span class="ledc led-g" id="pLedG"></span>Hijau<br>Siap</div>
+        </div>
+        <div class="narr" id="simNarr"><b>Siaga.</b> Tekan <b>Mulai Pemanasan</b> untuk menyalakan elemen PTC.</div>
+        <div class="simbtns">
+          <button class="btn pr" id="btnStart">Mulai Pemanasan</button>
+          <button class="btn" id="btnReset">Reset</button>
+        </div>
+        <div class="steps">
+          <div class="stepf" id="stp1"><div class="n">1</div><div><div class="t">Tombol ditekan</div><div class="d">Baterai Li-Po mengalirkan daya lewat BMS ke elemen PTC. LED putih menyala.</div></div></div>
+          <div class="stepf" id="stp2"><div class="n">2</div><div><div class="t">PTC memanas</div><div class="d">Keramik PTC panas & self-regulating. Pelat aluminium menyebarkan panas merata.</div></div></div>
+          <div class="stepf" id="stp3"><div class="n">3</div><div><div class="t">Uap keluar</div><div class="d">Makanan menghangat, uap naik dan keluar lewat katup di tutup.</div></div></div>
+          <div class="stepf" id="stp4"><div class="n">4</div><div><div class="t">Siap disantap</div><div class="d">Suhu target tercapai, PTC menahan daya, LED hijau menyala.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/three.min.js"></script>
+<script src="js/viewer.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
