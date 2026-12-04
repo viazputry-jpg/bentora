@@ -1,0 +1,18 @@
+﻿field,value,unit,status,source,web_display_rule
+ptc_watt_min,10,W,design_target,PRD / Proposal,Label: target
+ptc_watt_max,20,W,design_target,PRD / Proposal,Label: target
+battery_voltage_v,3.7,V,design_target,PRD / Proposal,Label: target
+battery_capacity_mah,2500,mAh,design_target,PRD / Proposal,Label: target
+battery_wh,9.25,Wh,derived,3.7 V × 2.5 Ah,Label: nominal energy
+food_mass_g,400,g,simulation_assumption,Team model,User-adjustable
+food_temp_start_c,25,°C,simulation_assumption,Team model,User-adjustable
+target_temp_c,50,°C,design_target,PRD / Proposal,User-adjustable within target
+ambient_c,27,°C,simulation_assumption,Team model,Show in advanced panel
+specific_heat_food_kj_kgk,3.3,kJ/kg·K,rough_assumption,Team model,Advanced / disclaimer
+thermal_efficiency,0.7,ratio,simulation_assumption,Team model,Advanced / disclaimer
+heating_time_target,10–15,min,needs_validation,PRD / Proposal,Never say achieved
+sessions_per_charge_target,3–5,sessions,high_risk_target,PRD / Proposal,Show warning
+outer_surface_max_c,<45,°C,safety_target,PRD / Proposal,Never say compliant without test
+capacity_ml,756,ml,design_target,PRD / Proposal,Label: target
+dimensions,190×130×72,mm,design_target,PRD / Proposal,Label: target
+weight_max_g,<800,g,design_target,PRD / Proposal,Label: target

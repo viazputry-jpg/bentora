@@ -1,0 +1,10 @@
+﻿Item,Old/example value,Audited current value,Decision,Severity
+PTC power,60 W in planning example,10–20 W,Use PRD/Proposal 10–20 W,Critical
+Battery energy,45 Wh in planning example,9.25 Wh,Use PRD/Proposal 9.25 Wh,Critical
+Food target temperature,varied historical values,45–55°C,"Lock as design target, not achieved result",High
+Heating duration,10–15 min,10–15 min,Keep only as needs-validation target,High
+Sessions per charge,3–5,3–5 target,Flag unsupported by current simple energy budget,Critical
+Outer surface,<45°C,<45°C,Keep as safety target pending physical test,High
+Dimensions,190×130×72 mm,190×130×72 mm,Consistent,Low
+Weight,<800 g,<800 g,Consistent as target,Low
+Capacity,~756 ml,~756 ml,Consistent as target,Low
