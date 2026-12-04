@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bentora ThermoBox Params",
+  "type": "object",
+  "required": [
+    "hardware",
+    "product_target",
+    "simulation_default",
+    "_status",
+    "_sources"
+  ],
+  "properties": {
+    "hardware": {
+      "type": "object",
+      "required": [
+        "ptc_watt_min",
+        "ptc_watt_max",
+        "battery_voltage_v",
+        "battery_capacity_mah",
+        "battery_wh"
+      ],
+      "properties": {
+        "ptc_watt_min": {
+          "type": "number",
+          "minimum": 1
+        },
+        "ptc_watt_max": {
+          "type": "number",
+          "minimum": 1
+        },
+        "ptc_watt_default": {
+          "type": "number",
+          "minimum": 1
+        },
+        "battery_voltage_v": {
+          "type": "number",
+          "minimum": 1
+        },
+        "battery_capacity_mah": {
+          "type": "number",
+          "minimum": 1
+        },
+        "battery_wh": {
+          "type": "number",
+          "minimum": 0.1
+        }
+      }
+    },
+    "product_target": {
+      "type": "object",
+      "required": [
+        "food_temp_min_c",
+        "food_temp_max_c",
+        "heating_time_min_min",
+        "heating_time_max_min"
+      ],
+      "properties": {
+        "capacity_ml": {
+          "type": "number",
+          "minimum": 1
+        },
+        "weight_max_g": {
+          "type": "number",
+          "minimum": 1
+        },
+        "outer_surface_max_c": {
+          "type": "number"
+        },
+        "sessions_per_charge_min": {
+          "type": "number",
+          "minimum": 0
+        },
+        "sessions_per_charge_max": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "simulation_default": {
+      "type": "object",
+      "required": [
+        "food_mass_g",
+        "food_temp_start_c",
+        "target_temp_c",
+        "specific_heat_food_kj_kgk",
+        "thermal_efficiency",
+        "heater_power_w",
+        "duration_min"
+      ],
+      "properties": {
+        "food_mass_g": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "food_temp_start_c": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "target_temp_c": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "specific_heat_food_kj_kgk": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "thermal_efficiency": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "heater_power_w": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 150
+        },
+        "duration_min": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 180
+        }
+      }
+    }
+  }
+}

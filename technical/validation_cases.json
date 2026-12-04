@@ -1,0 +1,53 @@
+[
+  {
+    "id": "BASE_CURRENT",
+    "food_mass_g": 400,
+    "food_temp_start_c": 25,
+    "target_temp_c": 50,
+    "specific_heat_food_kj_kgk": 3.3,
+    "thermal_efficiency": 0.7,
+    "heater_power_w": 20,
+    "duration_min": 15,
+    "battery_wh": 9.25,
+    "expected": {
+      "ideal_food_energy_wh": 9.17,
+      "required_input_energy_wh": 13.1,
+      "estimated_final_temp_c": 34.5,
+      "estimated_sessions_per_charge": 0.71
+    }
+  },
+  {
+    "id": "LIGHT_REHEAT",
+    "food_mass_g": 250,
+    "food_temp_start_c": 35,
+    "target_temp_c": 50,
+    "specific_heat_food_kj_kgk": 3.3,
+    "thermal_efficiency": 0.7,
+    "heater_power_w": 20,
+    "duration_min": 20,
+    "battery_wh": 9.25,
+    "expected": {
+      "ideal_food_energy_wh": 3.44,
+      "required_input_energy_wh": 4.91,
+      "estimated_final_temp_c": 55.4,
+      "estimated_sessions_per_charge": 1.88
+    }
+  },
+  {
+    "id": "HIGHER_POWER",
+    "food_mass_g": 400,
+    "food_temp_start_c": 25,
+    "target_temp_c": 50,
+    "specific_heat_food_kj_kgk": 3.3,
+    "thermal_efficiency": 0.7,
+    "heater_power_w": 50,
+    "duration_min": 15,
+    "battery_wh": 20,
+    "expected": {
+      "ideal_food_energy_wh": 9.17,
+      "required_input_energy_wh": 13.1,
+      "estimated_final_temp_c": 48.9,
+      "estimated_sessions_per_charge": 1.53
+    }
+  }
+]
