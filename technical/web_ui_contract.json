@@ -1,0 +1,36 @@
+{
+  "badges": {
+    "design_target": "TARGET",
+    "simulation_assumption": "ASUMSI",
+    "derived": "TURUNAN",
+    "physically_verified": "TERVERIFIKASI",
+    "high_risk_target": "PERLU VALIDASI"
+  },
+  "warnings": [
+    {
+      "id": "ENERGY_ONE_CYCLE",
+      "condition": "required_input_energy_wh > battery_wh",
+      "severity": "critical",
+      "message": "Energi baterai nominal belum mencukupi estimasi satu siklus pemanasan target"
+    },
+    {
+      "id": "POWER_TIME",
+      "condition": "required_average_power_w > heater_power_w",
+      "severity": "critical",
+      "message": "Daya heater belum mencukupi target waktu pemanasan pada asumsi simulasi"
+    },
+    {
+      "id": "SESSIONS_TARGET",
+      "condition": "estimated_sessions_per_charge < 3",
+      "severity": "high",
+      "message": "Target 3–5 sesi per pengisian belum didukung oleh energy budget"
+    },
+    {
+      "id": "REQUOTE_ENGINEERING_CHANGE",
+      "condition": "heater_power_w > 20 || battery_wh > 9.25",
+      "severity": "high",
+      "message": "Perubahan hardware melewati baseline FinPro; COGS perlu quotation ulang"
+    }
+  ],
+  "disclaimer": "Hasil adalah estimasi model digital berbasis asumsi dan bukan hasil pengujian prototipe fisik"
+}
