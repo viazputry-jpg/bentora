@@ -182,7 +182,6 @@ h1,h2,h3,.fh{font-family:var(--fh)}
 /* ===== Simulasi: badge, kontrol, hasil, warning ===== */
 .bdg{display:inline-block;font-size:9.5px;font-weight:700;letter-spacing:.03em;padding:2px 7px;border-radius:6px;font-family:var(--fh);vertical-align:middle}
 .bdg.t{background:#e8efff;color:#1456D9}.bdg.a{background:#f1f1f1;color:#555}.bdg.e{background:#fdeede;color:#b4651c}.bdg.d{background:#e3f6ea;color:#1b7a3e}
-.disc2{font-size:11px;color:var(--slate);margin-top:8px;line-height:1.5}
 .ctrls{margin-top:14px;display:grid;gap:8px}
 .crow label{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11.5px;color:var(--slate)}
 .crow label b{color:var(--navy);font-family:var(--fh)}
