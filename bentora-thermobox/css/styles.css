@@ -45,10 +45,7 @@ h1,h2,h3,.fh{font-family:var(--fh)}
 #home{position:fixed;top:56px;left:0;right:0;bottom:0;z-index:50;overflow-y:auto;overflow-x:hidden;
   background:radial-gradient(1100px 620px at 50% -8%,#dceaff 0%,#eef4fd 42%,#f4f8fd 100%)}
 .hwrap{max-width:1120px;margin:0 auto;padding:30px 22px 60px;text-align:center;position:relative}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--skyD);color:var(--blue);
-  font-family:var(--fh);font-weight:600;font-size:12px;padding:7px 15px;border-radius:30px;box-shadow:0 4px 14px rgba(20,86,217,.08)}
-.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--steam)}
-.htitle{font-family:var(--fh);font-weight:700;color:var(--navy);font-size:clamp(34px,6vw,62px);line-height:1.02;margin-top:18px;letter-spacing:-1px}
+.htitle{font-family:var(--fh);font-weight:700;color:var(--navy);font-size:clamp(34px,6vw,62px);line-height:1.02;margin-top:10px;letter-spacing:-1px}
 .htitle span{color:var(--blue)}
 .hsub{color:var(--slate);font-size:15px;max-width:540px;margin:14px auto 0;line-height:1.55}
 
