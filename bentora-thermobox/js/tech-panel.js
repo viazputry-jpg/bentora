@@ -1,7 +1,7 @@
 // ===== PANEL PARAMETER & HASIL (halaman Simulasi) =====
 // State parameter (window.TECH.S) dipakai bersama oleh animasi di app.js.
 (function(){
-const PARAMS=window.BENTORA_PARAMS,CONTRACT=window.BENTORA_CONTRACT;
+const PARAMS=window.BENTORA_PARAMS;
 const HW=PARAMS.hardware,PT=PARAMS.product_target,DEF=PARAMS.simulation_default;
 const PRESETS=window.BENTORA_PRESETS;
 // slider range = batas UI saja; label resmi/skenario dihitung dari params.json
@@ -21,27 +21,22 @@ const pr=document.getElementById("presets");
 Object.keys(PRESETS).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{S={...PRESETS[n]};mark(n);render()};b.dataset.n=n;pr.append(b)});
 function mark(n){[...pr.children].forEach(b=>b.classList.toggle("on",b.dataset.n===n))}
 const f=(x,d=1)=>isFinite(x)?x.toFixed(d).replace(".",","):"∞";
-const B={T:'<span class="badge b-T">'+CONTRACT.badges.design_target+'</span>',R:'<span class="badge b-R">'+CONTRACT.badges.high_risk_target+'</span>',D:'<span class="badge b-D">'+CONTRACT.badges.derived+'</span>'};
 // bagian statis dari params.json
 document.getElementById("tgtRange").textContent=`${PT.food_temp_min_c}–${PT.food_temp_max_c}°C · permukaan luar <${PT.outer_surface_max_c}°C`;
-document.getElementById("hw").innerHTML=`<tr><td>Baterai</td><td>${f(HW.battery_voltage_v)} V × ${HW.battery_capacity_mah.toLocaleString("id-ID")} mAh = <b>${f(HW.battery_wh,2)} Wh</b> ${B.D}</td></tr>
-<tr><td>PTC heater</td><td>${HW.ptc_watt_min}–${HW.ptc_watt_max} W ${B.T}</td></tr>
-<tr><td>Kapasitas</td><td>${PT.capacity_ml} ml · ${PT.dimensions_mm.length}×${PT.dimensions_mm.width}×${PT.dimensions_mm.height} mm · &lt;${PT.weight_max_g} g ${B.T}</td></tr>
-<tr><td>Proteksi</td><td>${HW.protection.join(", ")}</td></tr>`;
-document.getElementById("targets").innerHTML=`<tr><th>Target</th><th>Nilai</th><th>Status</th></tr>
-<tr><td>Suhu makanan</td><td>${PT.food_temp_min_c}–${PT.food_temp_max_c} °C</td><td>${B.T} ${B.R.replace(CONTRACT.badges.high_risk_target,"PERLU VALIDASI")}</td></tr>
-<tr><td>Waktu pemanasan</td><td>${PT.heating_time_min_min}–${PT.heating_time_max_min} menit</td><td>${B.T} ${B.R} — belum terbukti tercapai</td></tr>
-<tr><td>Sesi per pengisian</td><td>${PT.sessions_per_charge_min}–${PT.sessions_per_charge_max} sesi</td><td>${B.R} — risiko tinggi, belum didukung energy budget</td></tr>
-<tr><td>Suhu permukaan luar</td><td>&lt;${PT.outer_surface_max_c} °C</td><td>${B.T} — butuh pengukuran, bukan klaim lolos</td></tr>`;
-let LAST=null;window.TECH={get S(){return S},subs:[]};
+// Satu definisi "target tercapai" untuk KPI, grafik, dan animasi: memakai suhu sebelum dibulatkan.
+const tempAt=m=>S.food_temp_start_c+(S.heater_power_w*S.thermal_efficiency*m/60*3.6)/(S.food_mass_g/1000*S.specific_heat_food_kj_kgk);
+const isReached=T=>T>=S.target_temp_c-1e-9;
+// menit saat target tercapai, atau null
+const reachMin=()=>{const end=tempAt(S.duration_min);if(!isReached(end))return null;const dT=S.target_temp_c-S.food_temp_start_c;return dT>0?Math.min(S.duration_min,S.duration_min*dT/(end-S.food_temp_start_c)):0};
+// 1 desimal; suhu di bawah target tidak boleh dibulatkan naik menjadi target
+const shownTemp=T=>{const v=Math.round(T*10)/10;return !isReached(T)&&v>=S.target_temp_c?S.target_temp_c-0.1:v};
+let LAST=null;window.TECH={get S(){return S},subs:[],tempAt,isReached,reachMin,fmtTemp:T=>f(shownTemp(T)),fmt:f};
 function render(){
  [...fields,...adv].forEach(([k,,u,,,,kind])=>{document.getElementById("r_"+k).value=S[k];document.getElementById("o_"+k).textContent=f(S[k],k=="thermal_efficiency"||k=="battery_wh"||k=="specific_heat_food_kj_kgk"?2:0)+" "+u;document.getElementById("b_"+k).innerHTML=badge(kind,S[k])});
  document.getElementById("o_ambient").textContent=f(DEF.ambient_c,0)+" °C";
  const r=simulateHeating(S);LAST=r;
- const dT=S.target_temp_c-S.food_temp_start_c;
- const reached=r.estimated_final_temp_c>=S.target_temp_c&&dT>=0;
- const tReach=reached?(r.estimated_final_temp_c>S.food_temp_start_c?S.duration_min*dT/(r.estimated_final_temp_c-S.food_temp_start_c):0):null;
- const shown=reached?S.target_temp_c:r.estimated_final_temp_c;
+ const tReach=reachMin(),reached=tReach!==null;
+ const shown=reached?S.target_temp_c:shownTemp(tempAt(S.duration_min));
  const k=(l,v,u,sub)=>`<div class="kpi"><small>${l} <span class="badge b-A">ESTIMASI</span></small><strong>${v}</strong> <em>${u}</em>${sub||""}</div>`;
  document.getElementById("kpis").innerHTML=k("Suhu akhir",f(shown),"°C",reached?`<br><em>maintain di target · tercapai menit ${f(tReach)}</em>`:"")+k("Energi ideal ke makanan",f(r.ideal_food_energy_wh,2),"Wh")+k("Energi input dibutuhkan",f(r.required_input_energy_wh,2),"Wh",`<div class="meter"><i style="width:${Math.min(100,S.battery_wh/r.required_input_energy_wh*100||0)}%"></i></div><em>baterai ${f(S.battery_wh,2)} Wh · margin ${f(r.battery_margin_wh,2)}</em>`)+k("Daya rata-rata minimum",f(r.required_average_power_w),"W")+k("Sesi per pengisian",f(r.estimated_sessions_per_charge,2),"sesi");
  chart(r,reached,tReach,shown);
@@ -54,7 +49,7 @@ function chart(r,reached,tR,shown){
  for(let t=0;t<=D;t+=D>20?10:5)g+=`<text x=${x(t)} y=250 font-size=11 fill="#64748B" text-anchor=middle>${t} mnt</text>`;
  g+=`<rect x=${x(0)} width=${X1-X0} y=${y(PT.food_temp_max_c)} height=${y(PT.food_temp_min_c)-y(PT.food_temp_max_c)} fill="#20b24b" opacity=.1 /><text x=${X0+4} y=${y(PT.food_temp_min_c)-5} font-size=10 fill="#1b7a3e">zona target ${PT.food_temp_min_c}–${PT.food_temp_max_c} °C</text>`;
  g+=`<line x1=${X0} x2=${X1} y1=${y(S.target_temp_c)} y2=${y(S.target_temp_c)} stroke="#0B1F4B" stroke-dasharray="5 4"/><text x=${X0+4} y=${y(S.target_temp_c)-4} font-size=11 fill="#0B1F4B">target ${S.target_temp_c} °C</text>`;
- const tE=reached?tR:D,TE=reached?S.target_temp_c:r.estimated_final_temp_c;
+ const tE=reached?tR:D,TE=shown;
  g+=`<polyline fill=none stroke="#F59E5B" stroke-width=3 points="${x(0)},${y(S.food_temp_start_c)} ${x(tE)},${y(TE)} ${x(D)},${y(TE)}"/>`;
  if(reached)g+=`<line x1=${x(tR)} x2=${x(tR)} y1=${y(TE)} y2=${Y1} stroke="#F59E5B" stroke-dasharray="3 3"/><text x=${x(tR)} y=${Y1-4} font-size=11 fill="#b4651c" text-anchor=${tR>D*0.8?"end":"start"}>${tR>D*0.8?"":" "}menit ${f(tR)} · maintain${tR>D*0.8?" ":""}</text>`;
  g+=`<circle cx=${x(D)} cy=${y(TE)} r=5 fill="#F59E5B"/><text x=${x(D)-8} y=${y(TE)-9} font-size=12 font-weight=700 fill="#b4651c" text-anchor=end>${f(TE)} °C</text>`;

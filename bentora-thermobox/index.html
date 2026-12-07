@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bentora ThermoBox · Interaktif</title>
-<link rel="stylesheet" href="css/styles.css?v=20261207c">
+<link rel="stylesheet" href="css/styles.css?v=20261207f">
 </head>
 <body>
 
@@ -199,8 +199,7 @@
   <div id="basic"></div>
   <details><summary>Panel advanced</summary><div id="adv"></div>
   <div class="row"><label><span>Suhu ruang <span class="badge b-A">ASUMSI</span></span><output id="o_ambient"></output></label>
-  <p class="note">Hanya asumsi konteks. Belum memengaruhi formula thermal sederhana.</p></div></details>
-  <details><summary>Hardware baseline (dari params.json, hanya baca)</summary><table id="hw"></table></details></div>
+  <p class="note">Hanya asumsi konteks. Belum memengaruhi formula thermal sederhana.</p></div></details></div>
         <div class="steps">
           <div class="stepf" id="stp1"><div class="n">1</div><div><div class="t">Tombol ditekan</div><div class="d">Baterai Li-Po mengalirkan daya lewat BMS ke elemen PTC. LED putih menyala.</div></div></div>
           <div class="stepf" id="stp2"><div class="n">2</div><div><div class="t">PTC memanas</div><div class="d">Keramik PTC panas & self-regulating. Pelat aluminium menyebarkan panas merata.</div></div></div>
@@ -211,19 +210,16 @@
     </div>
 <div class="below">
  <div class="kpis" id="kpis"></div>
- <div class="rowset">
-  <div class="card"><h2>Kurva suhu makanan (estimasi) <span class="badge b-A">ESTIMASI SIMULASI</span></h2><svg id="chart" viewBox="0 0 640 260"></svg></div>
-  <div class="card"><h2>Target produk vs status</h2><table id="targets"></table></div>
- </div>
+  <div class="card"><h2>Kurva suhu makanan (estimasi) <span class="badge b-A">ESTIMASI SIMULASI</span></h2><svg id="chart" viewBox="0 0 640 260"></svg><p class="note">Angka masih perkiraan simulasi, belum diuji pada produk asli.</p></div>
 </div>
   </div>
 </div>
 
 <script src="js/three.min.js"></script>
 <script src="js/viewer.js"></script>
-<script src="js/params.js?v=20261207c"></script>
-<script src="js/sim-engine.js?v=20261207c"></script>
-<script src="js/tech-panel.js?v=20261207c"></script>
-<script src="js/app.js?v=20261207c"></script>
+<script src="js/params.js?v=20261207d"></script>
+<script src="js/sim-engine.js?v=20261207d"></script>
+<script src="js/tech-panel.js?v=20261207f"></script>
+<script src="js/app.js?v=20261207d"></script>
 </body>
 </html>

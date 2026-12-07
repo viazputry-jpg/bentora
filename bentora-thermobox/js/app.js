@@ -46,27 +46,22 @@ function setLed(r,w,g){
   sR.setAttribute('fill',r?'#ff3b3b':'#dfe5ee'); sW.setAttribute('fill',w?'#fff':'#dfe5ee'); sG.setAttribute('fill',g?'#20b24b':'#dfe5ee');
 }
 function setStep(n){ for(var i=1;i<=4;i++) stp[i].classList.toggle('act', i===n); }
-// suhu makanan pada menit virtual m (linear: daya x efisiensi / (massa x kalor jenis))
-function tempAt(m){
-  var kg=S().food_mass_g/1000, wh=S().heater_power_w*S().thermal_efficiency*m/60;
-  return S().food_temp_start_c + (wh*3.6)/(kg*S().specific_heat_food_kj_kgk);
-}
 function paint(temp,vmin){
-  elTemp.textContent=Math.round(temp);
-  elTempLbl.textContent=Math.round(temp)+'°C / '+S().target_temp_c+'°C';
+  elTemp.textContent=T.fmtTemp(temp);
+  elTempLbl.textContent=T.fmtTemp(temp)+'°C / '+S().target_temp_c+'°C';
   elTempFill.style.width=Math.max(8,Math.min(100,((temp-25)/(60-25))*100))+'%';
   elTimeFill.style.width=Math.min(100,(vmin/S().duration_min)*100)+'%';
-  elElapsed.textContent='menit '+Math.round(vmin)+' / '+S().duration_min;
+  elElapsed.textContent='menit '+(simState==='ready'?T.fmt(vmin):Math.round(vmin))+' / '+S().duration_min;
   var hot=Math.max(0,Math.min(1,(temp-38)/12));
   steam.setAttribute('opacity',(simState==='ready'?1:hot).toFixed(2));
   glow.setAttribute('opacity',(simState==='heating'?0.9:(simState==='ready'?0.4:0)).toFixed(2));
   waves.setAttribute('opacity',simState==='heating'?1:0);
 }
 function loop(){
-  var p=Math.min(1,(performance.now()-t0)/REAL_MS), vmin=p*S().duration_min, temp=tempAt(vmin);
+  var p=Math.min(1,(performance.now()-t0)/REAL_MS), vmin=p*S().duration_min, temp=T.tempAt(vmin);
   var usedWh=S().heater_power_w*vmin/60;
-  if(temp>=S().target_temp_c){ simState='ready'; paint(S().target_temp_c,vmin); finish('ready'); return; }
-  if(usedWh>=S().battery_wh){ paint(temp,vmin); finish('empty'); return; }
+  if(T.isReached(temp)){ simState='ready'; paint(S().target_temp_c,T.reachMin()); finish('ready'); return; }
+  if(usedWh>=S().battery_wh){ var mHabis=S().battery_wh/S().heater_power_w*60; paint(T.tempAt(mHabis),mHabis); finish('empty'); return; }
   paint(temp,vmin);
   if(temp<40){ elNarr.innerHTML='<b>Memanaskan…</b> Elemen PTC menyala, pelat aluminium mulai menyebarkan panas ke dasar wadah.'; setStep(2); }
   else { elNarr.innerHTML='<b>Panas naik.</b> Makanan menghangat dan <b>uap</b> mulai keluar lewat katup tutup.'; setStep(3); }
@@ -83,19 +78,20 @@ function start(){
   cancelAnimationFrame(rafS); rafS=requestAnimationFrame(loop);
 }
 function finish(kind){
-  var temp=tempAt(S().duration_min);
+  var temp=T.tempAt(S().duration_min);
   $('btnStart').textContent='Mulai Pemanasan';
   if(kind==='ready'){
     simState='ready'; elStatus.className='chip ready'; elStatusT.textContent='Target tercapai (estimasi)';
     setLed(0,0,1); setStep(4);
-    elNarr.innerHTML='<b>Target '+S().target_temp_c+'°C tercapai dalam model.</b> Ini estimasi simulasi, bukan hasil uji. PTC menahan daya dan LED hijau menyala.';
+    elNarr.innerHTML='<b>Target '+S().target_temp_c+'°C tercapai di menit '+T.fmt(T.reachMin())+' dalam model, lalu mode maintain.</b> Ini estimasi simulasi, bukan hasil uji. PTC menahan daya dan LED hijau menyala.';
     return;
   }
   simState='stopped'; elStatus.className='chip'; elStatusT.textContent= kind==='empty'?'Baterai habis (estimasi)':'Target belum tercapai';
   setLed(0,0,0); setStep(3);
-  var t=Math.min(temp, kind==='empty'?temp:temp);
-  paint(Math.min(t,S().target_temp_c), S().duration_min);
-  elNarr.innerHTML='<b>'+(kind==='empty'?'Energi baterai habis':'Waktu simulasi habis')+' sebelum '+S().target_temp_c+'°C.</b> Pada asumsi ini makanan cuma mencapai ±'+Math.round(Math.min(t,S().target_temp_c))+'°C. LED hijau tidak menyala karena makanan belum siap.';
+  // jika baterai habis, suhu dan menit tetap di titik saat energi habis (sudah digambar di loop)
+  if(kind!=='empty') paint(temp, S().duration_min);
+  else temp=T.tempAt(S().battery_wh/S().heater_power_w*60);
+  elNarr.innerHTML='<b>'+(kind==='empty'?'Energi baterai habis':'Waktu simulasi habis')+' sebelum '+S().target_temp_c+'°C.</b> Pada asumsi ini makanan cuma mencapai ±'+T.fmtTemp(temp)+'°C. LED hijau tidak menyala karena makanan belum siap.';
 }
 function reset(){
   cancelAnimationFrame(rafS); simState='idle';
