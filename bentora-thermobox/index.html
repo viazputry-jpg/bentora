@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bentora ThermoBox · Interaktif</title>
-<link rel="stylesheet" href="css/styles.css?v=20261207">
+<link rel="stylesheet" href="css/styles.css?v=20261207b">
 </head>
 <body>
 
@@ -122,8 +122,6 @@
       <h2>Simulasi Pemanasan</h2>
       <p>Lihat apa yang terjadi di dalam ThermoBox saat tombol power ditekan.</p>
     </div>
-    <div class="status" id="status"></div>
-    <div class="tdisc2" style="margin:10px 0 0;font-size:12.5px;color:var(--slate)"><b style="color:var(--navy)">DISCLAIMER:</b> <span id="disc"></span></div>
     <div class="simgrid">
       <div class="card stage2">
         <svg viewBox="0 0 440 400" xmlns="http://www.w3.org/2000/svg">
@@ -216,20 +214,17 @@
  <div class="kpis" id="kpis"></div>
  <div class="rowset">
   <div class="card"><h2>Kurva suhu makanan (estimasi) <span class="badge b-A">ESTIMASI SIMULASI</span></h2><svg id="chart" viewBox="0 0 640 260"></svg></div>
-  <div class="card"><h2>Peringatan</h2><div id="warns"></div></div>
+  <div class="card"><h2>Target produk vs status</h2><table id="targets"></table></div>
  </div>
- <div class="card"><h2>Target produk vs status</h2><table id="targets"></table></div>
- <div class="card"><h2>Engineering × Finance</h2><div class="grid2"><div><p id="finref" style="margin:0 0 8px"></p><div id="fin"></div></div><div><table id="opts"></table></div></div></div>
- <p class="note" style="margin-top:0">Model: neraca energi orde-1 (Q = m·c·ΔT; η = efisiensi). Belum memasukkan massa termal wadah, rugi ke udara, suhu ruang, kontak termal, degradasi baterai, dan penurunan daya PTC. Angka dan rumus dari params.json + simulator.js (Technical Handoff v2).</p>
 </div>
   </div>
 </div>
 
 <script src="js/three.min.js"></script>
 <script src="js/viewer.js"></script>
-<script src="js/params.js?v=20261207"></script>
-<script src="js/sim-engine.js?v=20261207"></script>
-<script src="js/tech-panel.js?v=20261207"></script>
-<script src="js/app.js?v=20261207"></script>
+<script src="js/params.js?v=20261207b"></script>
+<script src="js/sim-engine.js?v=20261207b"></script>
+<script src="js/tech-panel.js?v=20261207b"></script>
+<script src="js/app.js?v=20261207b"></script>
 </body>
 </html>

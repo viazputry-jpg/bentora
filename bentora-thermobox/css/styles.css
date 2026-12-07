@@ -194,8 +194,8 @@ h1,h2,h3,.fh{font-family:var(--fh)}
 .warns .w{background:#fff3f0;border:1px solid #f4c3b8;color:#a3361f;border-radius:10px;padding:8px 11px;font-size:11.5px;line-height:1.45}
 .warns .w.ok{background:#e3f6ea;border-color:#b6e2c5;color:#1b7a3e}
 
-/* ===== Simulasi gabungan: panel parameter, KPI, grafik, peringatan ===== */
-#sim h1,#sim h2,#sim .kpi strong,#sim .status{font-family:var(--fh)}
+/* ===== Simulasi gabungan: panel parameter, KPI, grafik ===== */
+#sim h1,#sim h2,#sim .kpi strong{font-family:var(--fh)}
 #sim h1{margin:0;font-size:26px;font-weight:700;color:var(--navy)}
 #sim h1 span{color:var(--blue)}
 #sim .sub{color:var(--mute);margin:2px 0 0}
@@ -218,10 +218,6 @@ h1,h2,h3,.fh{font-family:var(--fh)}
 #sim .presets button.on:hover{background:var(--blueD);color:#fff}
 #sim details{margin-top:6px}
 #sim summary{cursor:pointer;color:var(--mute);font-size:13px;margin-bottom:10px}
-#sim .status{border-radius:14px;padding:14px 16px;margin-bottom:14px;font-weight:600}
-#sim .status.bad{background:#fff3f0;color:var(--crit);border:1px solid #f4c3b8}
-#sim .status.good{background:#e3f6ea;color:var(--ok);border:1px solid #b6e2c5}
-#sim .status small{display:block;font-family:var(--fb);font-weight:400;margin-top:3px}
 #sim .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
 #sim .kpi{grid-column:span 2}
 #sim .kpi:nth-child(n+4){grid-column:span 3}
@@ -231,29 +227,18 @@ h1,h2,h3,.fh{font-family:var(--fh)}
 #sim .kpi small{color:var(--mute);display:block;font-size:12px}
 #sim .kpi strong{font-size:22px;color:var(--navy)}
 #sim .kpi em{font-style:normal;font-size:12px;color:var(--mute)}
-#sim .warn{border-left:4px solid;border-radius:10px;padding:8px 12px;margin-bottom:8px;background:#fff3f0;font-size:14px}
-#sim .warn.critical{border-color:var(--crit)}
-#sim .warn.high{border-color:var(--steam);background:#fdeede}
-#sim .warn b{font-size:11px;text-transform:uppercase;letter-spacing:.05em}
-#sim .warn.critical b{color:var(--crit)}
-#sim .warn.high b{color:var(--high)}
 #sim .note{font-size:12.5px;color:var(--mute);margin:0 0 10px}
 #sim #chart{width:100%;height:auto;display:block}
 #sim table{width:100%;border-collapse:collapse;font-size:13.5px}
 #sim td,#sim th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 #sim th{color:var(--mute);font-family:var(--fh);font-weight:600;font-size:12px}
-#sim .full{grid-column:1/-1}
-#sim .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media(max-width:820px){#sim .grid2{grid-template-columns:1fr}}
 #sim .meter{height:10px;background:#eef2f8;border-radius:99px;overflow:hidden;margin-top:4px}
 #sim .meter i{display:block;height:100%;background:var(--brand)}
-#sim{--card:#fff;--mute:var(--slate);--line:var(--bd);--brand:var(--blue);--ok:#1b7a3e;--crit:#a3361f;--high:#b4651c}
+#sim{--card:#fff;--mute:var(--slate);--line:var(--bd);--brand:var(--blue)}
 #sim .simgrid .stage2{align-self:start;position:sticky;top:12px}
 #sim .below{display:grid;gap:16px;margin-top:20px}
-#sim .below .full{grid-column:auto}
 #sim .rowset{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:820px){#sim .rowset{grid-template-columns:1fr}}
 #sim .tp{margin-top:16px;padding-top:14px;border-top:1px solid var(--bd)}
 #sim .tp h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--slate);margin:0 0 10px}
 #sim .kpis{grid-template-columns:repeat(5,1fr);margin-bottom:0}#sim .kpi,#sim .kpi:nth-child(n+4){grid-column:auto}
 @media(max-width:900px){#sim .kpis{grid-template-columns:repeat(2,1fr)}}
-#sim .status{margin-top:16px;margin-bottom:0}
