@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bentora ThermoBox · Interaktif</title>
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/styles.css?v=20261207">
 </head>
 <body>
 
@@ -122,6 +122,8 @@
       <h2>Simulasi Pemanasan</h2>
       <p>Lihat apa yang terjadi di dalam ThermoBox saat tombol power ditekan.</p>
     </div>
+    <div class="status" id="status"></div>
+    <div class="tdisc2" style="margin:10px 0 0;font-size:12.5px;color:var(--slate)"><b style="color:var(--navy)">DISCLAIMER:</b> <span id="disc"></span></div>
     <div class="simgrid">
       <div class="card stage2">
         <svg viewBox="0 0 440 400" xmlns="http://www.w3.org/2000/svg">
@@ -178,10 +180,11 @@
           <div class="chip" id="simStatus"><span class="cdot"></span><span id="simStatusT">Siaga</span></div>
           <div class="tempbig"><span class="num" id="simTemp">28</span><span class="u">°C</span></div>
         </div>
-        <div class="tgtchip" style="text-align:right;margin-top:-4px">target 45–55°C · permukaan luar &lt;45°C</div>
+        <div class="tgtchip" style="text-align:right;margin-top:-4px"><span class="bdg t">TARGET</span> <span id="tgtRange"></span></div>
+        <div class="disc2"><span class="bdg e">ESTIMASI SIMULASI</span> Estimasi model digital berbasis asumsi, bukan hasil uji prototipe fisik.</div>
         <div class="rowlbl"><span>Suhu makanan</span><span id="simTempLbl">28°C / 50°C</span></div>
         <div class="track"><div class="fillT" id="tempFill"></div></div>
-        <div class="rowlbl"><span id="simEst">Estimasi ± 12 menit</span><span id="simElapsed">menit 0 / 12</span></div>
+        <div class="rowlbl"><span id="simEst">Durasi simulasi 15 menit</span><span id="simElapsed">menit 0 / 15</span></div>
         <div class="track"><div class="fillP" id="timeFill"></div></div>
         <div class="ledbar">
           <div class="ledpill"><span class="ledc led-r" id="pLedR"></span>Merah<br>Isi daya</div>
@@ -193,6 +196,14 @@
           <button class="btn pr" id="btnStart">Mulai Pemanasan</button>
           <button class="btn" id="btnReset">Reset</button>
         </div>
+        
+<div class="tp"><h3>Parameter simulasi</h3>
+  <div class="presets" id="presets"></div>
+  <div id="basic"></div>
+  <details><summary>Panel advanced</summary><div id="adv"></div>
+  <div class="row"><label><span>Suhu ruang <span class="badge b-A">ASUMSI</span></span><output id="o_ambient"></output></label>
+  <p class="note">Hanya asumsi konteks. Belum memengaruhi formula thermal sederhana.</p></div></details>
+  <details><summary>Hardware baseline (dari params.json, hanya baca)</summary><table id="hw"></table></details></div>
         <div class="steps">
           <div class="stepf" id="stp1"><div class="n">1</div><div><div class="t">Tombol ditekan</div><div class="d">Baterai Li-Po mengalirkan daya lewat BMS ke elemen PTC. LED putih menyala.</div></div></div>
           <div class="stepf" id="stp2"><div class="n">2</div><div><div class="t">PTC memanas</div><div class="d">Keramik PTC panas & self-regulating. Pelat aluminium menyebarkan panas merata.</div></div></div>
@@ -201,11 +212,24 @@
         </div>
       </div>
     </div>
+<div class="below">
+ <div class="kpis" id="kpis"></div>
+ <div class="rowset">
+  <div class="card"><h2>Kurva suhu makanan (estimasi) <span class="badge b-A">ESTIMASI SIMULASI</span></h2><svg id="chart" viewBox="0 0 640 260"></svg></div>
+  <div class="card"><h2>Peringatan</h2><div id="warns"></div></div>
+ </div>
+ <div class="card"><h2>Target produk vs status</h2><table id="targets"></table></div>
+ <div class="card"><h2>Engineering × Finance</h2><div class="grid2"><div><p id="finref" style="margin:0 0 8px"></p><div id="fin"></div></div><div><table id="opts"></table></div></div></div>
+ <p class="note" style="margin-top:0">Model: neraca energi orde-1 (Q = m·c·ΔT; η = efisiensi). Belum memasukkan massa termal wadah, rugi ke udara, suhu ruang, kontak termal, degradasi baterai, dan penurunan daya PTC. Angka dan rumus dari params.json + simulator.js (Technical Handoff v2).</p>
+</div>
   </div>
 </div>
 
 <script src="js/three.min.js"></script>
 <script src="js/viewer.js"></script>
-<script src="js/app.js"></script>
+<script src="js/params.js?v=20261207"></script>
+<script src="js/sim-engine.js?v=20261207"></script>
+<script src="js/tech-panel.js?v=20261207"></script>
+<script src="js/app.js?v=20261207"></script>
 </body>
 </html>
