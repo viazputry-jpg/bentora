@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bentora ThermoBox · Interaktif</title>
-<link rel="stylesheet" href="css/styles.css?v=20261207i">
+<link rel="stylesheet" href="css/styles.css?v=20261207m">
 </head>
 <body>
 
@@ -117,13 +117,42 @@
 
 <!-- ================= SIMULATION ================= -->
 <div id="sim">
-  <div class="simwrap">
-    <div class="simhead">
-      <h2>Simulasi Pemanasan</h2>
-      <p>Lihat apa yang terjadi di dalam ThermoBox saat tombol power ditekan.</p>
-    </div>
-    <div class="simgrid">
-      <div class="card stage2">
+<div class="simshell">
+
+  <aside class="simside">
+    <h3>Skenario</h3>
+    <div class="presets" id="presets"></div>
+    <h3>Parameter</h3>
+    <div id="basic"></div>
+    <details><summary>Pengaturan lanjutan</summary><div id="adv"></div>
+      <div class="row"><label><span>Suhu ruang <span class="badge b-A">ASUMSI</span></span><output id="o_ambient"></output></label>
+      <p class="note">Hanya asumsi konteks. Belum memengaruhi formula thermal sederhana.</p></div>
+    </details>
+  </aside>
+
+  <main class="simmain">
+    <section class="simstage">
+      <div class="stagecanvas">
+        <div class="hud">
+          <div class="hudt">Simulasi pemanasan</div>
+          <div class="phead">
+            <div class="chip" id="simStatus"><span class="cdot"></span><span id="simStatusT">Siaga</span></div>
+            <div class="tempbig"><span class="num" id="simTemp">28</span><span class="u">°C</span></div>
+          </div>
+          <div class="rowlbl"><span>Suhu makanan</span><span id="simTempLbl">28°C / 50°C</span></div>
+          <div class="track"><div class="fillT" id="tempFill"></div></div>
+          <div class="rowlbl"><span id="simEst">Durasi simulasi 15 menit</span><span id="simElapsed">menit 0 / 15</span></div>
+          <div class="track"><div class="fillP" id="timeFill"></div></div>
+          <div class="ledbar">
+            <div class="ledpill"><span class="ledc led-r" id="pLedR"></span>Merah<br>Isi daya</div>
+            <div class="ledpill"><span class="ledc led-w" id="pLedW"></span>Putih<br>Memanaskan</div>
+            <div class="ledpill"><span class="ledc led-g" id="pLedG"></span>Hijau<br>Siap</div>
+          </div>
+        </div>
+        <div class="simtools">
+          <button class="btn pr" id="btnStart">Mulai Pemanasan</button>
+          <button class="btn" id="btnReset">Reset</button>
+        </div>
         <svg viewBox="0 0 440 400" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <radialGradient id="glow" cx="50%" cy="50%" r="55%">
@@ -140,7 +169,7 @@
           </g>
           <rect x="95" y="118" width="250" height="26" rx="10" fill="url(#lidg)" stroke="#9db8e0"/>
           <rect x="200" y="108" width="40" height="12" rx="5" fill="#cfe0f7" stroke="#9db8e0"/>
-          <text x="352" y="128" font-size="11" font-family="Inter" fill="#64748B">Katup uap</text>
+          <text x="352" y="128" font-size="11" font-family="Inter" fill="#eef3fb">Katup uap</text>
           <rect x="100" y="146" width="240" height="96" rx="12" fill="#eef3fb" stroke="#9fa9bd"/>
           <line x1="245" y1="152" x2="245" y2="236" stroke="#c2ccdc" stroke-width="3"/>
           <ellipse cx="172" cy="214" rx="58" ry="24" fill="#efe9d8"/>
@@ -149,7 +178,7 @@
           <rect x="296" y="196" width="22" height="9" rx="4" fill="#ff9a3c"/>
           <text x="150" y="168" font-size="11" font-family="Inter" fill="#334155">Makanan</text>
           <rect x="104" y="246" width="232" height="9" rx="4" fill="#c4c9d0" stroke="#aeb4bd"/>
-          <text x="340" y="254" font-size="10" font-family="Inter" fill="#64748B">Pelat Al</text>
+          <text x="340" y="254" font-size="10" font-family="Inter" fill="#eef3fb">Pelat Al</text>
           <g id="heatwaves" opacity="0">
             <path d="M160 246 q10 -8 20 0" stroke="#F59E5B" stroke-width="3" fill="none" stroke-linecap="round"/>
             <path d="M210 246 q10 -8 20 0" stroke="#F59E5B" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -169,57 +198,43 @@
           <circle id="svgLedW" cx="160" cy="338" r="6" fill="#dfe5ee"/>
           <text x="120" y="334" font-size="7.5" font-family="Inter" fill="#94a3b8" text-anchor="middle">LED</text>
           <circle cx="325" cy="338" r="8" fill="#0B1F4B"/><circle cx="325" cy="338" r="3.2" fill="#1456D9"/>
-          <text x="325" y="360" font-size="8" font-family="Inter" fill="#64748B" text-anchor="middle">Power</text>
+          <text x="325" y="362" font-size="9" font-family="Inter" fill="#eef3fb" text-anchor="middle">Power</text>
         </svg>
       </div>
+      <div class="narr" id="simNarr"><b>Siaga.</b> Tekan <b>Mulai Pemanasan</b> untuk menyalakan elemen PTC.</div>
+    </section>
 
-      <div class="card panel">
-        <div class="phead">
-          <div class="chip" id="simStatus"><span class="cdot"></span><span id="simStatusT">Siaga</span></div>
-          <div class="tempbig"><span class="num" id="simTemp">28</span><span class="u">°C</span></div>
-        </div>
-        <div class="tgtchip" style="text-align:right;margin-top:-4px"><span class="bdg t">TARGET</span> <span id="tgtRange"></span></div>
-        <div class="rowlbl"><span>Suhu makanan</span><span id="simTempLbl">28°C / 50°C</span></div>
-        <div class="track"><div class="fillT" id="tempFill"></div></div>
-        <div class="rowlbl"><span id="simEst">Durasi simulasi 15 menit</span><span id="simElapsed">menit 0 / 15</span></div>
-        <div class="track"><div class="fillP" id="timeFill"></div></div>
-        <div class="ledbar">
-          <div class="ledpill"><span class="ledc led-r" id="pLedR"></span>Merah<br>Isi daya</div>
-          <div class="ledpill"><span class="ledc led-w" id="pLedW"></span>Putih<br>Memanaskan</div>
-          <div class="ledpill"><span class="ledc led-g" id="pLedG"></span>Hijau<br>Siap</div>
-        </div>
-        <div class="narr" id="simNarr"><b>Siaga.</b> Tekan <b>Mulai Pemanasan</b> untuk menyalakan elemen PTC.</div>
-        <div class="simbtns">
-          <button class="btn pr" id="btnStart">Mulai Pemanasan</button>
-          <button class="btn" id="btnReset">Reset</button>
-        </div>
-        
-<div class="tp"><h3>Parameter simulasi</h3>
-  <div class="presets" id="presets"></div>
-  <div id="basic"></div>
-  <details><summary>Panel advanced</summary><div id="adv"></div>
-  <div class="row"><label><span>Suhu ruang <span class="badge b-A">ASUMSI</span></span><output id="o_ambient"></output></label>
-  <p class="note">Hanya asumsi konteks. Belum memengaruhi formula thermal sederhana.</p></div></details></div>
-        <div class="steps">
-          <div class="stepf" id="stp1"><div class="n">1</div><div><div class="t">Tombol ditekan</div><div class="d">Baterai Li-Po mengalirkan daya lewat BMS ke elemen PTC. LED putih menyala.</div></div></div>
-          <div class="stepf" id="stp2"><div class="n">2</div><div><div class="t">PTC memanas</div><div class="d">Keramik PTC panas & self-regulating. Pelat aluminium menyebarkan panas merata.</div></div></div>
-          <div class="stepf" id="stp3"><div class="n">3</div><div><div class="t">Uap keluar</div><div class="d">Makanan menghangat, uap naik dan keluar lewat katup di tutup.</div></div></div>
-          <div class="stepf" id="stp4"><div class="n">4</div><div><div class="t">Siap disantap</div><div class="d">Suhu target tercapai, PTC menahan daya, LED hijau menyala.</div></div></div>
-        </div>
+    <div class="simbody">
+      <h3 class="sech">Cara kerja</h3>
+      <div class="steps">
+        <div class="stepf" id="stp1"><div class="n">1</div><div><div class="t">Tombol ditekan</div><div class="d">Baterai Li-Po mengalirkan daya lewat BMS ke elemen PTC. LED putih menyala.</div></div></div>
+        <div class="stepf" id="stp2"><div class="n">2</div><div><div class="t">PTC memanas</div><div class="d">Keramik PTC panas &amp; self-regulating. Pelat aluminium menyebarkan panas merata.</div></div></div>
+        <div class="stepf" id="stp3"><div class="n">3</div><div><div class="t">Uap keluar</div><div class="d">Makanan menghangat, uap naik dan keluar lewat katup di tutup.</div></div></div>
+        <div class="stepf" id="stp4"><div class="n">4</div><div><div class="t">Siap disantap</div><div class="d">Suhu target tercapai, PTC menahan daya, LED hijau menyala.</div></div></div>
+      </div>
+
+      <h3 class="sech">Hasil simulasi <span>estimasi</span></h3>
+      <div class="simres">
+      <div class="card chartcard"><h2>Kurva suhu makanan</h2><svg id="chart" viewBox="0 0 640 260"></svg><p class="note">Angka masih perkiraan simulasi, belum diuji pada produk asli.</p></div>
+      <div class="kpis" id="kpis"></div>
       </div>
     </div>
-<div class="below">
- <div class="kpis" id="kpis"></div>
-  <div class="card"><h2>Kurva suhu makanan (estimasi) <span class="badge b-A">ESTIMASI SIMULASI</span></h2><svg id="chart" viewBox="0 0 640 260"></svg><p class="note">Angka masih perkiraan simulasi, belum diuji pada produk asli.</p></div>
+
+    <div id="simspec">
+      <span class="dim">190 × 130 × 72 mm</span>
+      <span class="sp2">PTC 10–20W · Self-regulating</span>
+      <span class="sp2">Li-Po 3.7V · 2500mAh · USB-C</span>
+      <span class="sp2">Target <span id="tgtRange"></span></span>
+    </div>
+  </main>
 </div>
-  </div>
 </div>
 
 <script src="js/three.min.js"></script>
 <script src="js/viewer.js"></script>
-<script src="js/params.js?v=20261207i"></script>
-<script src="js/sim-engine.js?v=20261207i"></script>
-<script src="js/tech-panel.js?v=20261207i"></script>
-<script src="js/app.js?v=20261207i"></script>
+<script src="js/params.js?v=20261207m"></script>
+<script src="js/sim-engine.js?v=20261207m"></script>
+<script src="js/tech-panel.js?v=20261207m"></script>
+<script src="js/app.js?v=20261207m"></script>
 </body>
 </html>
