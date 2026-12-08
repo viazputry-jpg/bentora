@@ -96,7 +96,7 @@ var M = {
   steelT:new THREE.MeshPhysicalMaterial({color:0xcdd3dd,transparent:true,opacity:.4,roughness:.16,metalness:.6,side:THREE.DoubleSide,depthWrite:false}),
   stD:   new THREE.MeshStandardMaterial({color:0x9fa4ad,roughness:.28,metalness:.78}),
   alum:  new THREE.MeshStandardMaterial({color:0xb5b9bc,roughness:.38,metalness:.72}),
-  ptc:   new THREE.MeshStandardMaterial({color:0xe8c590,roughness:.88,metalness:0}),
+  heater: new THREE.MeshStandardMaterial({color:0xe8c590,roughness:.88,metalness:0}),
   batt:  new THREE.MeshStandardMaterial({color:0x1a3a7a,roughness:.45,metalness:.25}),
   bms:   new THREE.MeshStandardMaterial({color:0x2a7236,roughness:.68,metalness:.18}),
   pcbt:  new THREE.MeshStandardMaterial({color:0xf0e040,roughness:.8,metalness:0}),
@@ -237,7 +237,7 @@ add(gFood, sp(10,M.egg, 54,FH/2-10,46, {label:'Protein (Visualisasi Lauk)',layer
 
 pivot.add(gFood);
 
-// ═══ HEAT PLATE + PTC ══════════════════════════════
+// ═══ HEAT PLATE + HEATER FILM POLYIMIDE ══════════════════════════════
 var gPlate = new THREE.Group(); gPlate.position.y = PLT_Y;
 
 add(gPlate, rb(BW-6,3,BD-6,3, M.alum, 0,0,0,
@@ -245,9 +245,9 @@ add(gPlate, rb(BW-6,3,BD-6,3, M.alum, 0,0,0,
    desc:'Aluminium seri 1050 · menyebarkan panas dari heater polyimide secara merata ke seluruh dasar ruang makanan · kontak langsung dengan inner chamber SS 304',
    spec:'Konduktivitas termal 205 W/m·K · tebal 3mm · full coverage'}));
 
-add(gPlate, rb(BW*.62,9,BD*.72,6, M.ptc, 0,-6,0,
-  {label:'Polyimide Flexible Heater 12 V',layer:'Heat Plate + Heater',lc:PCOL,
-   desc:'Heater film polyimide fleksibel 12 V · daya dikendalikan lewat NTC + MOSFET/PWM agar suhu makanan stabil di target · dilindungi thermal cutoff',
+add(gPlate, rb(BW*.62,9,BD*.72,6, M.heater, 0,-6,0,
+  {label:'Heater Film Polyimide 12 V',layer:'Heat Plate + Heater',lc:PCOL,
+   desc:'Heater film polyimide 12 V · daya dikendalikan lewat NTC + MOSFET/PWM agar suhu makanan stabil di target · dilindungi thermal cutoff',
    spec:'12 V · controlled heating power target ±60 W'}));
 
 add(gPlate, bx(BW*.62,1,BD*.72, M.alum, 0,-1.5,0));

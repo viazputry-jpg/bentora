@@ -12,7 +12,7 @@ window.BENTORA_PARAMS = {
     "last_audit": "2026-11-20"
   },
   "hardware": {
-    "heater_type": "Polyimide flexible heater",
+    "heater_type": "Heater film polyimide 12 V",
     "heater_voltage_v": 12,
     "heater_power_target_w": 60,
     "battery_config": "3S",
@@ -97,14 +97,14 @@ window.BENTORA_PARAMS = {
       "stainless_steel": 85000,
       "pp_food_grade_lid": 12000,
       "silicone_gasket_latch_seal": 18000,
-      "ptc_10_20w_LAMA_perlu_requote_polyimide": 18000,
-      "lipo_3_7v_2500mah_LAMA_perlu_requote_3S_5500mah": 55000,
+      "heater_film_polyimide_12v_LAMA_perlu_requote": 18000,
+      "baterai_LAMA_perlu_requote_3S_5500mah": 55000,
       "bms_fuse_ntc_LAMA_perlu_requote_bms_3s": 35000,
       "usb_c_housing": 22000,
       "al1050_heat_plate": 10000,
       "assembly_pcb_qc_packaging_scrap": 88000
     },
-    "status": "STALE: komponen masih memakai harga PTC 10-20 W dan Li-Po 3,7 V 2500 mAh; belum diperbarui untuk baseline polyimide 12 V / 3S 5500 mAh",
+    "status": "STALE: harga heater dan baterai masih angka lama (spek sebelum baseline); belum di-requote untuk heater film polyimide 12 V / baterai 3S 5500 mAh",
     "note": "Jika power heater atau battery Wh diubah, COGS teknis ini tidak boleh dianggap tetap; perlu vendor quote baru"
   }
 };

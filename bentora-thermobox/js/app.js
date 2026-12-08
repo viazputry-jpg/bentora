@@ -38,7 +38,7 @@ var simState='idle', t0=0, rafS=null;
 var $=function(id){return document.getElementById(id);};
 var elTemp=$('simTemp'), elTempLbl=$('simTempLbl'), elTempFill=$('tempFill'), elTimeFill=$('timeFill'),
     elElapsed=$('simElapsed'), elEst=$('simEst'), elNarr=$('simNarr'), elStatus=$('simStatus'), elStatusT=$('simStatusT'),
-    steam=$('steam'), waves=$('heatwaves'), glow=$('ptcGlowBg');
+    steam=$('steam'), waves=$('heatwaves'), glow=$('heaterGlowBg');
 var pR=$('pLedR'),pW=$('pLedW'),pG=$('pLedG'), sR=$('svgLedR'),sW=$('svgLedW'),sG=$('svgLedG');
 var stp=[0,$('stp1'),$('stp2'),$('stp3'),$('stp4')];
 function setLed(r,w,g){

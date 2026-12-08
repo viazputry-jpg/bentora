@@ -73,4 +73,4 @@ Setelah ini, **setiap `git push` ke branch `main` akan otomatis men-deploy ulang
 ### Catatan
 - Tidak perlu file konfigurasi (`vercel.json`) karena ini situs statis murni.
 - Kalau mau domain sendiri: Project → Settings → Domains.
-- Angka suhu/waktu pada simulasi adalah **estimasi model**, bukan hasil uji prototipe. Semua angka teknis ada di `js/params.js` (baseline: baterai 3S 11,1 V 5500 mAh = 61,05 Wh; heater polyimide 12 V ±60 W).
+- Angka suhu/waktu pada simulasi adalah **estimasi model**, bukan hasil uji prototipe. Semua angka teknis ada di `js/params.js` (baseline: baterai 3S 11,1 V 5500 mAh = 61,05 Wh; heater film polyimide 12 V ±60 W).
