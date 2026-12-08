@@ -63,7 +63,7 @@ function loop(){
   if(tercapai!==null && vmin>=tercapai-1e-9){ simState='ready'; paint(S().target_temp_c,tercapai,true); finish('ready'); return; }
   if(T.batteryOut() && vmin>=T.endMin()){ finish('empty'); return; }
   paint(temp,vmin);
-  if(temp<40){ elNarr.innerHTML='<b>Memanaskan…</b> Elemen PTC menyala, pelat aluminium mulai menyebarkan panas ke dasar wadah.'; setStep(2); }
+  if(temp<40){ elNarr.innerHTML='<b>Memanaskan…</b> Heater polyimide menyala, pelat aluminium mulai menyebarkan panas ke dasar wadah.'; setStep(2); }
   else { elNarr.innerHTML='<b>Panas naik.</b> Makanan menghangat dan <b>uap</b> mulai keluar lewat katup tutup.'; setStep(3); }
   if(p>=1){ finish('short'); return; }
   rafS=requestAnimationFrame(loop);
@@ -73,7 +73,7 @@ function start(){
   simState='heating'; t0=performance.now();
   elStatus.className='chip heat'; elStatusT.textContent='Memanaskan…';
   setLed(0,1,0); setStep(1);
-  elNarr.innerHTML='<b>Tombol ditekan.</b> Daya mengalir dari baterai lewat BMS ke elemen PTC. LED putih menyala.';
+  elNarr.innerHTML='<b>Tombol ditekan.</b> Daya mengalir dari baterai lewat BMS ke heater polyimide. LED putih menyala.';
   $('btnStart').textContent='Memanaskan…';
   cancelAnimationFrame(rafS); rafS=requestAnimationFrame(loop);
 }
@@ -83,7 +83,7 @@ function finish(kind){
   if(kind==='ready'){
     simState='ready'; elStatus.className='chip ready'; elStatusT.textContent='Target tercapai (estimasi)';
     setLed(0,0,1); setStep(4);
-    elNarr.innerHTML='<b>Target '+S().target_temp_c+'°C tercapai di menit '+T.fmt(T.reachMin())+' dalam model, lalu mode maintain.</b> Ini estimasi simulasi, bukan hasil uji. PTC menahan daya dan LED hijau menyala.';
+    elNarr.innerHTML='<b>Target '+S().target_temp_c+'°C tercapai di menit '+T.fmt(T.reachMin())+' dalam model, lalu mode maintain.</b> Ini estimasi simulasi, bukan hasil uji. Kontrol NTC + PWM menahan daya dan LED hijau menyala.';
     return;
   }
   simState='stopped'; elStatus.className='chip'; elStatusT.textContent= kind==='empty'?'Baterai habis (estimasi)':'Target belum tercapai';
@@ -95,7 +95,7 @@ function finish(kind){
 function reset(){
   cancelAnimationFrame(rafS); simState='idle';
   elStatus.className='chip'; elStatusT.textContent='Siaga'; setLed(0,0,0); setStep(0); paint(S().food_temp_start_c,0);
-  elNarr.innerHTML='<b>Siaga.</b> Atur parameter lalu tekan <b>Mulai Pemanasan</b> untuk menyalakan elemen PTC.';
+  elNarr.innerHTML='<b>Siaga.</b> Atur parameter lalu tekan <b>Mulai Pemanasan</b> untuk menyalakan heater polyimide.';
   $('btnStart').textContent='Mulai Pemanasan';
 }
 $('btnStart').onclick=function(){ if(simState==='stopped'||simState==='ready') reset(); start(); };

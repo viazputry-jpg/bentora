@@ -3,7 +3,7 @@
 Landing page + 2 halaman interaktif untuk produk **Bentora ThermoBox** (self-heating lunch box):
 
 - **Rakit & Bongkar** — viewer 3D (Three.js) untuk membedah tiap komponen.
-- **Simulasi Pemanasan** — animasi cara kerja PTC + progress bar suhu & waktu.
+- **Simulasi Pemanasan** — animasi cara kerja heater polyimide + progress bar suhu & waktu.
 
 Situs ini **statis** (HTML/CSS/JS murni, tanpa build step). Three.js dan font Poppins/Inter sudah di-*vendor* di dalam repo, jadi tidak bergantung pada CDN.
 
@@ -73,4 +73,4 @@ Setelah ini, **setiap `git push` ke branch `main` akan otomatis men-deploy ulang
 ### Catatan
 - Tidak perlu file konfigurasi (`vercel.json`) karena ini situs statis murni.
 - Kalau mau domain sendiri: Project → Settings → Domains.
-- Angka suhu/waktu pada simulasi adalah **target rancangan**, bukan hasil uji prototipe.
+- Angka suhu/waktu pada simulasi adalah **estimasi model**, bukan hasil uji prototipe. Semua angka teknis ada di `js/params.js` (baseline: baterai 3S 11,1 V 5500 mAh = 61,05 Wh; heater polyimide 12 V ±60 W).

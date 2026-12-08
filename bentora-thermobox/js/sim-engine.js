@@ -38,8 +38,9 @@ function simulateHeating(p) {
   if (!timePowerFeasible) {
     warnings.push("Selected heater power is below the estimated average power required for the selected time target")
   }
-  if (estimatedSessionsPerCharge < 3) {
-    warnings.push("Current energy budget does not support the 3–5 sessions/charge design target")
+  const minSessions = window.BENTORA_PARAMS.product_target.sessions_per_charge_min
+  if (estimatedSessionsPerCharge < minSessions - 0.01) {
+    warnings.push("Estimated sessions/charge is below the technical baseline minimum (" + minSessions + "x at 55°C)")
   }
 
   return {
@@ -50,7 +51,7 @@ function simulateHeating(p) {
     useful_heat_wh_in_selected_time: round2(usefulHeatWh),
     estimated_final_temp_c: round1(estimatedFinalTempC),
     required_average_power_w: round1(requiredAvgPowerW),
-    estimated_sessions_per_charge: round2(estimatedSessionsPerCharge),
+    estimated_sessions_per_charge: roundHalfDown2(estimatedSessionsPerCharge),
     battery_margin_wh: round2(p.battery_wh - requiredInputWh),
     warnings
   }
@@ -58,3 +59,6 @@ function simulateHeating(p) {
 
 function round1(x) { return Math.round(x * 10) / 10 }
 function round2(x) { return Math.round(x * 100) / 100 }
+
+// Jumlah sesi dibulatkan konservatif: titik tengah persis (mis. 3,885) dibulatkan ke bawah (3,88)
+function roundHalfDown2(x) { return Math.ceil(x * 100 - 0.5 - 1e-9) / 100 }

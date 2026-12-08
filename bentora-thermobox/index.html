@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bentora ThermoBox · Interaktif</title>
-<link rel="stylesheet" href="css/styles.css?v=20261207n">
+<link rel="stylesheet" href="css/styles.css?v=20261208a">
 </head>
 <body>
 
@@ -57,15 +57,15 @@
 
     <div class="chips">
       <span class="chip2"><b>190×130×72</b> mm</span>
-      <span class="chip2">PTC <b>10–20W</b> self-regulating</span>
-      <span class="chip2">Li-Po <b>2500mAh</b> · USB-C</span>
+      <span class="chip2">Heater polyimide <b>12V · ±60W</b></span>
+      <span class="chip2">Baterai 3S <b>11,1V · 5500mAh</b> · 61,05Wh</span>
       <span class="chip2">Target <b>45–55°C</b></span>
     </div>
 
     <div class="gallery">
       <div class="gcard">
         <h4>Isi di Dalam</h4>
-        <p>Susunan berlapis: pelat panas, PTC, baterai, BMS, dan port USB-C.</p>
+        <p>Susunan berlapis: pelat panas, heater polyimide, baterai 3S, BMS, dan port USB-C.</p>
         <div class="imgbox"><img src="assets/exploded.jpg" alt="Exploded view"></div>
       </div>
       <div class="gcard">
@@ -106,10 +106,10 @@
 </div>
 <div id="specbar" class="v-only">
   <span class="dim">190 × 130 × 72 mm</span>
-  <span class="sp2">PTC 10–20W · Self-regulating</span>
-  <span class="sp2">Li-Po 3.7V · 2500mAh · USB-C</span>
-  <span class="sp2">BMS + NTC + Thermal Cutoff + Fuse</span>
-  <span class="sp2">Target 45–55°C · 10–15 mnt/sesi</span>
+  <span class="sp2">Heater polyimide 12V · ±60W</span>
+  <span class="sp2">Baterai 3S 11,1V · 5500mAh · 61,05Wh</span>
+  <span class="sp2">NTC + MOSFET/PWM · BMS 3S + Thermal Cutoff + Fuse</span>
+  <span class="sp2">Target 45–55°C · ≈10,5–15,7 mnt/sesi</span>
 </div>
 <div id="hint" class="v-only">Hover komponen untuk detail<br>Drag untuk putar · Scroll untuk zoom</div>
 </div>
@@ -185,10 +185,10 @@
           </g>
           <ellipse id="ptcGlowBg" cx="220" cy="266" rx="95" ry="40" fill="url(#glow)" opacity="0"/>
           <rect x="165" y="258" width="110" height="16" rx="5" fill="#e8a765" stroke="#d08c47"/>
-          <text x="220" y="270" font-size="9.5" font-family="Inter" fill="#5c3a16" text-anchor="middle">PTC</text>
+          <text x="220" y="270" font-size="9.5" font-family="Inter" fill="#5c3a16" text-anchor="middle">Heater</text>
           <rect x="95" y="282" width="250" height="68" rx="13" fill="#ffffff" stroke="#0B1F4B" stroke-opacity=".25"/>
           <rect x="112" y="296" width="150" height="24" rx="5" fill="#1456D9" opacity=".85"/>
-          <text x="187" y="312" font-size="9.5" font-family="Inter" fill="#fff" text-anchor="middle">Baterai Li-Po</text>
+          <text x="187" y="312" font-size="9.5" font-family="Inter" fill="#fff" text-anchor="middle">Baterai 3S</text>
           <rect x="274" y="296" width="56" height="18" rx="4" fill="#2a9d4e"/>
           <text x="302" y="309" font-size="8.5" font-family="Inter" fill="#fff" text-anchor="middle">BMS</text>
           <rect x="274" y="320" width="34" height="12" rx="3" fill="#1a1c20"/><text x="314" y="330" font-size="8" font-family="Inter" fill="#64748B">USB-C</text>
@@ -200,16 +200,16 @@
           <text x="325" y="362" font-size="9" font-family="Inter" fill="#eef3fb" text-anchor="middle">Power</text>
         </svg>
       </div>
-      <div class="narr" id="simNarr"><b>Siaga.</b> Tekan <b>Mulai Pemanasan</b> untuk menyalakan elemen PTC.</div>
+      <div class="narr" id="simNarr"><b>Siaga.</b> Tekan <b>Mulai Pemanasan</b> untuk menyalakan heater polyimide.</div>
     </section>
 
     <div class="simbody">
       <h3 class="sech">Cara kerja</h3>
       <div class="steps">
-        <div class="stepf" id="stp1"><div class="n">1</div><div><div class="t">Tombol ditekan</div><div class="d">Baterai Li-Po mengalirkan daya lewat BMS ke elemen PTC. LED putih menyala.</div></div></div>
-        <div class="stepf" id="stp2"><div class="n">2</div><div><div class="t">PTC memanas</div><div class="d">Keramik PTC panas &amp; self-regulating. Pelat aluminium menyebarkan panas merata.</div></div></div>
+        <div class="stepf" id="stp1"><div class="n">1</div><div><div class="t">Tombol ditekan</div><div class="d">Baterai 3S mengalirkan daya lewat BMS dan MOSFET/PWM ke heater polyimide. LED putih menyala.</div></div></div>
+        <div class="stepf" id="stp2"><div class="n">2</div><div><div class="t">Heater memanas</div><div class="d">Heater polyimide 12 V dikontrol NTC + MOSFET/PWM. Pelat aluminium menyebarkan panas merata.</div></div></div>
         <div class="stepf" id="stp3"><div class="n">3</div><div><div class="t">Uap keluar</div><div class="d">Makanan menghangat, uap naik dan keluar lewat katup di tutup.</div></div></div>
-        <div class="stepf" id="stp4"><div class="n">4</div><div><div class="t">Siap disantap</div><div class="d">Suhu target tercapai, PTC menahan daya, LED hijau menyala.</div></div></div>
+        <div class="stepf" id="stp4"><div class="n">4</div><div><div class="t">Siap disantap</div><div class="d">Suhu target tercapai, kontrol PWM menahan daya, LED hijau menyala.</div></div></div>
       </div>
 
       <h3 class="sech">Hasil simulasi <span>estimasi</span></h3>
@@ -217,12 +217,13 @@
       <div class="card chartcard"><h2>Kurva suhu makanan</h2><svg id="chart" viewBox="0 0 640 260"></svg><p class="note">Angka masih perkiraan simulasi, belum diuji pada produk asli.</p></div>
       <div class="kpis" id="kpis"></div>
       </div>
+
     </div>
 
     <div id="simspec">
       <span class="dim">190 × 130 × 72 mm</span>
-      <span class="sp2">PTC 10–20W · Self-regulating</span>
-      <span class="sp2">Li-Po 3.7V · 2500mAh · USB-C</span>
+      <span class="sp2">Heater polyimide 12V · ±60W</span>
+      <span class="sp2">Baterai 3S 11,1V · 5500mAh · 61,05Wh</span>
       <span class="sp2">Target <span id="tgtRange"></span></span>
     </div>
   </main>
@@ -231,9 +232,9 @@
 
 <script src="js/three.min.js"></script>
 <script src="js/viewer.js"></script>
-<script src="js/params.js?v=20261207n"></script>
-<script src="js/sim-engine.js?v=20261207n"></script>
-<script src="js/tech-panel.js?v=20261207n"></script>
-<script src="js/app.js?v=20261207n"></script>
+<script src="js/params.js?v=20261208a"></script>
+<script src="js/sim-engine.js?v=20261208a"></script>
+<script src="js/tech-panel.js?v=20261208a"></script>
+<script src="js/app.js?v=20261208a"></script>
 </body>
 </html>

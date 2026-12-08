@@ -12,18 +12,19 @@ window.BENTORA_PARAMS = {
     "last_audit": "2026-11-20"
   },
   "hardware": {
-    "ptc_watt_min": 10,
-    "ptc_watt_max": 20,
-    "ptc_watt_default": 20,
-    "battery_voltage_v": 3.7,
-    "battery_capacity_mah": 2500,
-    "battery_wh": 9.25,
+    "heater_type": "Polyimide flexible heater",
+    "heater_voltage_v": 12,
+    "heater_power_target_w": 60,
+    "battery_config": "3S",
+    "battery_voltage_v": 11.1,
+    "battery_capacity_mah": 5500,
+    "battery_wh": 61.05,
+    "control": "NTC + MOSFET/PWM",
     "charging_interface": "USB-C",
     "food_container_material": "Stainless Steel 304",
     "heat_spreader_material": "Aluminium 1050",
     "protection": [
-      "BMS",
-      "NTC",
+      "BMS 3S",
       "thermal_cutoff",
       "fuse"
     ]
@@ -40,9 +41,9 @@ window.BENTORA_PARAMS = {
     "food_temp_min_c": 45,
     "food_temp_max_c": 55,
     "heating_time_min_min": 10,
-    "heating_time_max_min": 15,
-    "sessions_per_charge_min": 3,
-    "sessions_per_charge_max": 5,
+    "heating_time_max_min": 16,
+    "sessions_per_charge_min": 3.88,
+    "sessions_per_charge_max": 5.83,
     "outer_surface_max_c": 45
   },
   "simulation_default": {
@@ -52,15 +53,14 @@ window.BENTORA_PARAMS = {
     "ambient_c": 27,
     "specific_heat_food_kj_kgk": 3.3,
     "thermal_efficiency": 0.7,
-    "heater_power_w": 20,
+    "heater_power_w": 60,
     "duration_min": 15
   },
   "_status": {
-    "hardware.ptc_watt_min": "design_target",
-    "hardware.ptc_watt_max": "design_target",
+    "hardware.heater_power_target_w": "design_target_belum_physical_test",
     "hardware.battery_voltage_v": "design_target",
     "hardware.battery_capacity_mah": "design_target",
-    "hardware.battery_wh": "derived_from_nominal_voltage_x_capacity",
+    "hardware.battery_wh": "derived_from_nominal_voltage_x_capacity (11,1 V x 5,5 Ah = 61,05 Wh)",
     "product_target.capacity_ml": "design_target",
     "product_target.dimensions_mm": "design_target",
     "product_target.weight_max_g": "design_target",
@@ -68,8 +68,8 @@ window.BENTORA_PARAMS = {
     "product_target.food_temp_max_c": "design_target_needs_prototype_test",
     "product_target.heating_time_min_min": "design_target_needs_prototype_test",
     "product_target.heating_time_max_min": "design_target_needs_prototype_test",
-    "product_target.sessions_per_charge_min": "high_risk_target_not_supported_by_current_energy_budget",
-    "product_target.sessions_per_charge_max": "high_risk_target_not_supported_by_current_energy_budget",
+    "product_target.sessions_per_charge_min": "simulation_estimate_belum_physical_test (55°C)",
+    "product_target.sessions_per_charge_max": "simulation_estimate_belum_physical_test (45°C)",
     "product_target.outer_surface_max_c": "safety_target_needs_measurement",
     "simulation_default.food_mass_g": "simulation_assumption",
     "simulation_default.food_temp_start_c": "simulation_assumption",
@@ -84,6 +84,11 @@ window.BENTORA_PARAMS = {
     "heatsbox_product_official": "https://heatsbox.com/products/premium-bundle-1",
     "luncheaze_official": "https://www.luncheaze.com/specifications/"
   },
+  "benchmarks": [
+    {"name": "HeatsBox GO", "value": "54 Wh", "label": "HeatsBox GO official FAQ", "url": "https://heatsbox.com/pages/faq"},
+    {"name": "LunchEAZE Core", "value": "59,2 Wh", "label": "LunchEAZE official specs", "url": "https://www.luncheaze.com/specifications"},
+    {"name": "Watlow polyimide heater", "value": "technical data", "label": "Watlow polyimide heater technical data", "url": "https://www.watlow.com/-/media/documents/specification-sheets/colply0318.ashx"}
+  ],
   "finance_reference_2027": {
     "status": "reference_from_finpro_not_vendor_quote",
     "selling_price_rp": 599000,
@@ -92,13 +97,14 @@ window.BENTORA_PARAMS = {
       "stainless_steel": 85000,
       "pp_food_grade_lid": 12000,
       "silicone_gasket_latch_seal": 18000,
-      "ptc_10_20w": 18000,
-      "lipo_3_7v_2500mah": 55000,
-      "bms_fuse_ntc": 35000,
+      "ptc_10_20w_LAMA_perlu_requote_polyimide": 18000,
+      "lipo_3_7v_2500mah_LAMA_perlu_requote_3S_5500mah": 55000,
+      "bms_fuse_ntc_LAMA_perlu_requote_bms_3s": 35000,
       "usb_c_housing": 22000,
       "al1050_heat_plate": 10000,
       "assembly_pcb_qc_packaging_scrap": 88000
     },
+    "status": "STALE: komponen masih memakai harga PTC 10-20 W dan Li-Po 3,7 V 2500 mAh; belum diperbarui untuk baseline polyimide 12 V / 3S 5500 mAh",
     "note": "Jika power heater atau battery Wh diubah, COGS teknis ini tidak boleh dianggap tetap; perlu vendor quote baru"
   }
 };
@@ -127,15 +133,15 @@ window.BENTORA_CONTRACT = {
     },
     {
       "id": "SESSIONS_TARGET",
-      "condition": "estimated_sessions_per_charge < 3",
+      "condition": "estimated_sessions_per_charge < 3.88",
       "severity": "high",
-      "message": "Target 3–5 sesi per pengisian belum didukung oleh energy budget"
+      "message": "Estimasi sesi per pengisian di bawah baseline 3,88x (target 55°C)"
     },
     {
       "id": "REQUOTE_ENGINEERING_CHANGE",
-      "condition": "heater_power_w > 20 || battery_wh > 9.25",
+      "condition": "heater_power_w > 60 || battery_wh > 61.05",
       "severity": "high",
-      "message": "Perubahan hardware melewati baseline FinPro; COGS perlu quotation ulang"
+      "message": "Perubahan hardware melewati baseline teknis; COGS perlu quotation ulang"
     }
   ],
   "disclaimer": "Hasil adalah estimasi model digital berbasis asumsi dan bukan hasil pengujian prototipe fisik"
@@ -143,15 +149,35 @@ window.BENTORA_CONTRACT = {
 
 // validation_cases.json (preset simulasi)
 window.BENTORA_PRESETS = {
-  "Baseline (BASE_CURRENT)": {
+  "Baseline 50°C": {
     "food_mass_g": 400,
     "food_temp_start_c": 25,
     "target_temp_c": 50,
     "specific_heat_food_kj_kgk": 3.3,
     "thermal_efficiency": 0.7,
-    "heater_power_w": 20,
+    "heater_power_w": 60,
     "duration_min": 15,
-    "battery_wh": 9.25
+    "battery_wh": 61.05
+  },
+  "Target 45°C": {
+    "food_mass_g": 400,
+    "food_temp_start_c": 25,
+    "target_temp_c": 45,
+    "specific_heat_food_kj_kgk": 3.3,
+    "thermal_efficiency": 0.7,
+    "heater_power_w": 60,
+    "duration_min": 15,
+    "battery_wh": 61.05
+  },
+  "Target 55°C": {
+    "food_mass_g": 400,
+    "food_temp_start_c": 25,
+    "target_temp_c": 55,
+    "specific_heat_food_kj_kgk": 3.3,
+    "thermal_efficiency": 0.7,
+    "heater_power_w": 60,
+    "duration_min": 16,
+    "battery_wh": 61.05
   },
   "Reheat ringan": {
     "food_mass_g": 250,
@@ -159,18 +185,8 @@ window.BENTORA_PRESETS = {
     "target_temp_c": 50,
     "specific_heat_food_kj_kgk": 3.3,
     "thermal_efficiency": 0.7,
-    "heater_power_w": 20,
-    "duration_min": 20,
-    "battery_wh": 9.25
-  },
-  "Daya lebih tinggi": {
-    "food_mass_g": 400,
-    "food_temp_start_c": 25,
-    "target_temp_c": 50,
-    "specific_heat_food_kj_kgk": 3.3,
-    "thermal_efficiency": 0.7,
-    "heater_power_w": 50,
+    "heater_power_w": 60,
     "duration_min": 15,
-    "battery_wh": 20
+    "battery_wh": 61.05
   }
 };

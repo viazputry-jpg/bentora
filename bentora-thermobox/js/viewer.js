@@ -201,7 +201,7 @@ add(gFood, bx(BW+2,2,BD+2,M.gold, 0,FH/2+1,0));
 add(gFood, rb(85,5,116,3, new THREE.MeshStandardMaterial({color:0xeeeade,roughness:.85}), -35,FH/2-12,0,
   {label:'Nasi (Visualisasi)',layer:'Food Chamber',lc:FCOL,
    desc:'Kompartemen BESAR (kiri) → nasi / makanan utama · kapasitas ~500ml · dipanaskan dari dasar via heat plate',
-   spec:'Target suhu 45–55°C · waktu pemanasan 10–15 menit per sesi'}));
+   spec:'Target suhu 45–55°C · ≈10,5–15,7 menit per sesi'}));
 
 // Rice grains (simple spheres, avoid InstancedMesh)
 var grainPositions = [
@@ -241,21 +241,21 @@ pivot.add(gFood);
 var gPlate = new THREE.Group(); gPlate.position.y = PLT_Y;
 
 add(gPlate, rb(BW-6,3,BD-6,3, M.alum, 0,0,0,
-  {label:'Pelat Distribusi Panas',layer:'Heat Plate + PTC',lc:PCOL,
-   desc:'Aluminium seri 1050 · menyebarkan panas dari elemen PTC secara merata ke seluruh dasar ruang makanan · kontak langsung dengan inner chamber SS 304',
+  {label:'Pelat Distribusi Panas',layer:'Heat Plate + Heater',lc:PCOL,
+   desc:'Aluminium seri 1050 · menyebarkan panas dari heater polyimide secara merata ke seluruh dasar ruang makanan · kontak langsung dengan inner chamber SS 304',
    spec:'Konduktivitas termal 205 W/m·K · tebal 3mm · full coverage'}));
 
 add(gPlate, rb(BW*.62,9,BD*.72,6, M.ptc, 0,-6,0,
-  {label:'Elemen Pemanas PTC Ceramic',layer:'Heat Plate + PTC',lc:PCOL,
-   desc:'Positive Temperature Coefficient · resistansi naik otomatis saat suhu target tercapai · daya yang diserap turun sendiri TANPA termostat eksternal',
-   spec:'Daya 10–20W · suhu kerja 45–70°C · self-regulating · aman termal'}));
+  {label:'Polyimide Flexible Heater 12 V',layer:'Heat Plate + Heater',lc:PCOL,
+   desc:'Heater film polyimide fleksibel 12 V · daya dikendalikan lewat NTC + MOSFET/PWM agar suhu makanan stabil di target · dilindungi thermal cutoff',
+   spec:'12 V · controlled heating power target ±60 W'}));
 
 add(gPlate, bx(BW*.62,1,BD*.72, M.alum, 0,-1.5,0));
 
 add(gPlate, cy(5,2, new THREE.MeshStandardMaterial({color:0x2255aa,roughness:.5}), -30,-1.5,20,0,
-  {label:'Sensor NTC (Thermistor)',layer:'Heat Plate + PTC',lc:PCOL,
-   desc:'Memantau suhu baterai dan elemen pemanas secara real-time · memberi sinyal ke BMS jika suhu melebihi batas aman',
-   spec:'NTC 10kΩ · presisi ±0.5°C · response time < 1 detik'}));
+  {label:'Sensor NTC (Thermistor)',layer:'Heat Plate + Heater',lc:PCOL,
+   desc:'Memantau suhu baterai dan elemen pemanas secara real-time · memberi sinyal ke kontrol MOSFET/PWM dan BMS jika suhu melebihi batas aman · thermal cutoff sebagai pengaman cadangan',
+   spec:'Kontrol: NTC + MOSFET/PWM · proteksi: BMS 3S + thermal cutoff + fuse'}));
 
 pivot.add(gPlate);
 
@@ -268,16 +268,16 @@ add(gBase, rb(BW,BH,BD,14, M.shell, 0,0,0,
    spec:'SS 304 · ketebalan dinding 2.5mm · total tinggi base 22mm'}));
 
 add(gBase, rb(158,14,108,8, M.batt, 0,-3.5,0,
-  {label:'Baterai Li-Po (Lithium Polymer)',layer:'Base / Electronics',lc:BCOL,
-   desc:'Sumber daya utama · diisi ulang lewat USB-C · kapasitas cukup untuk 3–5 sesi pemanasan per pengisian penuh · tidak ada komponen habis pakai',
-   spec:'3.7V · 2500mAh · 9.25Wh · umur siklus ~300–500x · Li-Po flat cell'}));
+  {label:'Baterai 3S',layer:'Base / Electronics',lc:BCOL,
+   desc:'Sumber daya utama · diisi ulang lewat USB-C · estimasi simulasi ≈3,88–5,83 sesi pemanasan per pengisian penuh',
+   spec:'3S · 11,1 V · 5500 mAh · 61,05 Wh'}));
 
 add(gBase, bx(158,1.5,20, new THREE.MeshStandardMaterial({color:0x0055aa}), 0,3.5,-44));
 
 add(gBase, rb(78,5,56,2, M.bms, 20,4,30,
   {label:'BMS – Battery Management System',layer:'Base / Electronics',lc:BCOL,
    desc:'Memantau tegangan, arus, dan suhu baterai secara real-time · memutus aliran listrik otomatis jika ada anomali untuk mencegah thermal runaway',
-   spec:'Protection: overvoltage / overcurrent / overtemperature / short circuit'}));
+   spec:'BMS 3S · overvoltage / overcurrent / overtemperature / short circuit'}));
 
 for(var ti=-15;ti<=15;ti+=15){
   add(gBase, bx(60,1.5,2,M.pcbt, 20,7,ti+30));
@@ -286,19 +286,19 @@ for(var ti=-15;ti<=15;ti+=15){
 add(gBase, cy(5,10, new THREE.MeshStandardMaterial({color:0xddaa00,roughness:.5,metalness:.2}), -50,5,30,Math.PI/2,
   {label:'Fuse (Sekering)',layer:'Base / Electronics',lc:BCOL,
    desc:'Memutus sirkuit jika terjadi arus berlebih · lapisan proteksi pertama sebelum BMS · non-resettable (pengganti saat putus)',
-   spec:'Rating arus sesuai kapasitas baterai · satu per jalur output'}));
+   spec:'Rating arus disesuaikan beban heater ±60 W (12 V) · proteksi bersama BMS 3S + thermal cutoff'}));
 
 // Wires/cables
 add(gBase,
   wire([[75,3,0],[55,5,8],[35,5,15],[20,4,25]],     0xdd2222, 2,
     {label:'Kabel Merah (+) Baterai → BMS',layer:'Base / Electronics',lc:BCOL,
-     desc:'Jalur positif dari baterai Li-Po menuju modul BMS · membawa arus utama saat pemanasan',spec:'Kabel power positif · warna merah'}),
+     desc:'Jalur positif dari baterai 3S menuju modul BMS · membawa arus utama saat pemanasan',spec:'Kabel power positif · warna merah'}),
   wire([[75,2,-12],[55,3,-6],[35,3,10],[20,2,25]],   0x222222, 2,
     {label:'Kabel Hitam (−) Baterai → BMS',layer:'Base / Electronics',lc:BCOL,
-     desc:'Jalur negatif / ground dari baterai Li-Po menuju modul BMS',spec:'Kabel power negatif · warna hitam'}),
+     desc:'Jalur negatif / ground dari baterai 3S menuju modul BMS',spec:'Kabel power negatif · warna hitam'}),
   wire([[58,7,25],[50,8,15],[30,9,5],[0,10,0]],       0xff8800, 1.8,
-    {label:'Kabel Oranye BMS → Elemen PTC',layer:'Base / Electronics',lc:BCOL,
-     desc:'Menyalurkan daya dari BMS ke elemen pemanas keramik PTC saat tombol ditekan',spec:'Jalur daya pemanas · warna oranye'}),
+    {label:'Kabel Oranye BMS → Heater Polyimide',layer:'Base / Electronics',lc:BCOL,
+     desc:'Menyalurkan daya dari BMS ke heater polyimide (lewat MOSFET/PWM) saat tombol ditekan',spec:'Jalur daya pemanas · warna oranye'}),
   wire([[20,5,25],[0,4,10],[-35,2,-20],[-52,-5,-60]], 0xeeeeee, 1.5,
     {label:'Kabel Putih BMS → Port USB-C',layer:'Base / Electronics',lc:BCOL,
      desc:'Jalur pengisian daya dari port USB-C masuk ke BMS lalu ke baterai',spec:'Jalur charging · warna putih'}),
@@ -311,12 +311,12 @@ add(gBase,
 var ledDefs = [
   [-BW/2+30, M.lr, 'LED Merah – Charging',
    'Menyala saat baterai diisi daya melalui USB-C · warna merah = sedang charging, belum siap pakai · mati otomatis saat baterai penuh',
-   'Terus menyala saat charging · mati saat 100% · charging time ~90 menit'],
+   'Terus menyala saat charging · mati saat 100% · waktu pengisian belum ditentukan'],
   [-BW/2+42, M.lg, 'LED Hijau – Siap Makan',
    'Menyala saat suhu makanan sudah mencapai 45–55°C · sesi pemanasan selesai · makanan siap dimakan!',
-   'Menyala setelah 10–15 menit pemanasan · tanda suhu target tercapai'],
+   'Menyala setelah ≈10,5–15,7 menit pemanasan (estimasi) · tanda suhu target tercapai'],
   [-BW/2+54, M.lw, 'LED Putih – Pemanasan Aktif',
-   'Berkedip/menyala saat proses pemanasan PTC sedang berjalan aktif · menandakan sistem bekerja',
+   'Berkedip/menyala saat proses pemanasan sedang berjalan aktif · menandakan sistem bekerja',
    'Mati saat sesi selesai → LED Hijau menyala · atau mati jika tombol ditekan lagi'],
 ];
 ledDefs.forEach(function(ld){
@@ -332,8 +332,8 @@ ledDefs.forEach(function(ld){
 add(gBase,
   rb(14,6,5,2, M.dark, -BW/2+42,-BH*.28,-BD/2-2,
     {label:'Port USB-C',layer:'Base / Electronics',lc:BCOL,
-     desc:'Pengisian daya baterai Li-Po · standar universal kompatibel charger smartphone / laptop · tidak perlu kabel proprietary',
-     spec:'Input 5V·2A (10W max) · charging time ~90 menit full · tertanam di base'}),
+     desc:'Pengisian daya baterai 3S · standar universal kompatibel charger smartphone / laptop · tidak perlu kabel proprietary',
+     spec:'Daya & waktu pengisian belum ditentukan · tertanam di base'}),
   bx(10,3.5,2,M.steel, -BW/2+42,-BH*.28,-BD/2-1.5)
 );
 
@@ -341,7 +341,7 @@ add(gBase,
 add(gBase,
   rb(10,10,6,3, M.dark, BW/2-26,-BH*.07,-BD/2-3,
     {label:'Tombol Pemicu (Power Button)',layer:'Base / Electronics',lc:BCOL,
-     desc:'Tekan sekali → mengaktifkan aliran daya dari baterai ke elemen PTC Ceramic. Produk mulai memanaskan makanan. Tekan lagi → matikan sebelum selesai',
+     desc:'Tekan sekali → mengaktifkan aliran daya dari baterai ke heater polyimide. Produk mulai memanaskan makanan. Tekan lagi → matikan sebelum selesai',
      spec:'Single press → start heating · LED putih menyala · press again → stop'}),
   cy(3,2.5,M.steel, BW/2-26,-BH*.08,-BD/2-1,Math.PI/2)
 );
@@ -366,10 +366,10 @@ var LAYERS = [
    comps:['Tutup PP Food-Grade','Handle & Latch Tutup','Katup Uap (Steam Vent)','Engsel (Hinge)']},
   {id:'food',  name:'Food Chamber',     group:gFood,  homeY:FOOD_Y, explOff:65,  color:FCOL,
    comps:['Bodi Outer Food Chamber','Ruang Dalam (Inner Chamber)','Sekat Kompartemen','Clasp / Pengunci Depan','Visualisasi Makanan']},
-  {id:'plate', name:'Heat Plate + PTC', group:gPlate, homeY:PLT_Y,  explOff:30,  color:PCOL,
-   comps:['Pelat Distribusi Panas','Elemen Pemanas PTC Ceramic','Sensor NTC (Thermistor)']},
+  {id:'plate', name:'Heat Plate + Heater', group:gPlate, homeY:PLT_Y,  explOff:30,  color:PCOL,
+   comps:['Pelat Distribusi Panas','Polyimide Flexible Heater 12 V','Sensor NTC (Thermistor)']},
   {id:'base',  name:'Base / Electronics',group:gBase, homeY:BASE_Y, explOff:0,   color:BCOL,
-   comps:['Bodi Base','Baterai Li-Po','BMS','Fuse','Kabel Wiring (5 jalur)','LED Merah / Hijau / Putih','Port USB-C','Tombol Pemicu','Rubber Feet x4']},
+   comps:['Bodi Base','Baterai 3S','BMS','Fuse','Kabel Wiring (5 jalur)','LED Merah / Hijau / Putih','Port USB-C','Tombol Pemicu','Rubber Feet x4']},
 ];
 LAYERS.forEach(function(l){ l.curY = l.homeY; l.on = false; });
 
