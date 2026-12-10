@@ -20,6 +20,8 @@ cam.lookAt(0, 0, 0);
 function onR() {
   renderer.setSize(innerWidth, innerHeight);
   cam.aspect = innerWidth / innerHeight;
+  // geser pusat pandang ke kanan sebesar setengah lebar sidebar (desktop)
+  if(innerWidth > 700) cam.setViewOffset(innerWidth, innerHeight, -110, 0, innerWidth, innerHeight); else cam.clearViewOffset();
   cam.updateProjectionMatrix();
 }
 window.addEventListener('resize', onR); onR();
@@ -156,6 +158,7 @@ function loadModel(){
     });
     labelMeshes.length = 0;
     pivot.traverse(function(m){ if(m.isMesh && m.userData.label) labelMeshes.push(m); });
+    buildCompLists();
   }, undefined, function(err){ console.error('[viewer] gagal memuat glb', err); });
 }
 
@@ -173,75 +176,124 @@ var LAYERS = [
 LAYERS.forEach(function(l){ l.curY = l.homeY; l.on = false; });
 
 // ═══ SIDEBAR ════════════════════════════════════════
+// Tiap nama komponen bisa diklik: layer dibongkar, kamera zoom ke bagian itu, info tampil.
 var ll = document.getElementById('ll');
 LAYERS.forEach(function(l){
   var d = document.createElement('div'); d.className='lc'; d.id='c-'+l.id;
-  var compHTML = l.comps.map(function(c){ return '<div class="ci" data-comp="'+c+'">· '+c+'</div>'; }).join('');
   d.innerHTML =
-    '<div class="lc-h"><span class="ld" style="background:'+l.color+'"></span><span class="ln">'+l.name+'</span><span class="lt">↑ DETACHED</span></div>'+
-    '<div class="li">'+l.comps.length+' komponen</div>'+
-    '<div class="comp-list">'+compHTML+'</div>';
-  d.onclick = function(){ if(l.id!=='base') toggle(l); };
+    '<div class="lc-h"><span class="ld" style="background:'+l.color+'"></span><span class="ln">'+l.name+'</span><span class="lt">↑ DIBONGKAR</span></div>'+
+    '<div class="comp-list" id="cl-'+l.id+'">'+l.comps.map(function(c){ return '<div class="ci">'+c+'</div>'; }).join('')+'</div>';
+  d.querySelector('.lc-h').onclick = function(){ if(l.id!=='base') toggle(l); };
   ll.appendChild(d);
   var fl = document.createElement('div'); fl.className='fl'; fl.id='fl-'+l.id;
   fl.textContent = '↑ ' + l.name; document.body.appendChild(fl);
 });
+var LAYER_ID = {'Lid':'lid','Food Chamber':'food','Heat Plate + Heater':'plate','Base / Electronics':'base'};
+function shortName(label){ return label.replace(/ \(.*\)$/,''); }
+function buildCompLists(){
+  var seen = {}, per = {lid:[],food:[],plate:[],base:[]};
+  labelMeshes.forEach(function(m){ var u=m.userData; if(!seen[u.label]){ seen[u.label]=1; per[LAYER_ID[u.layer]||'base'].push(u.label); } });
+  var order = PARTS.map(function(p){ return p[2]; });
+  Object.keys(per).forEach(function(id){
+    var list = per[id].sort(function(a,b){ var ia=order.indexOf(a), ib=order.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib); });
+    var el = document.getElementById('cl-'+id);
+    el.innerHTML = '';
+    list.forEach(function(label){
+      var c = document.createElement('button'); c.type='button'; c.className='ci'; c.dataset.label=label; c.textContent=shortName(label);
+      c.onclick = function(e){ e.stopPropagation(); selectPart(selLabel===label?null:label, true); };
+      el.appendChild(c);
+    });
+  });
+}
 
 function toggle(l){
   l.on = !l.on;
   document.getElementById('c-'+l.id).classList.toggle('on', l.on);
 }
-document.getElementById('bExp').onclick = function(){
-  LAYERS.forEach(function(l){ if(l.id!=='base'){ l.on=true; document.getElementById('c-'+l.id).classList.add('on'); }});
-};
-document.getElementById('bAsm').onclick = function(){
-  LAYERS.forEach(function(l){ l.on=false; document.getElementById('c-'+l.id).classList.remove('on'); });
-};
+function setAll(on){
+  LAYERS.forEach(function(l){ if(l.id!=='base'){ l.on=on; document.getElementById('c-'+l.id).classList.toggle('on', on); }});
+}
+document.getElementById('bExp').onclick = function(){ setAll(true); };
+document.getElementById('bAsm').onclick = function(){ selectPart(null); setAll(false); };
 
 // ═══ TOOLTIP ════════════════════════════════════════
 var tip=document.getElementById('tip');
 var labelMeshes = [];
 var modelRequested = false;   // glb baru dimuat saat halaman Rakit & Bongkar pertama kali dibuka
 var raycaster = new THREE.Raycaster(), mouse2 = new THREE.Vector2();
-var hovM = null, lastHT = 0;
+var hovLabel = null, selLabel = null, lastHT = 0;
+var focusGoal = new THREE.Vector3(), focusCur = new THREE.Vector3(), zoomGoal = null, _bb = new THREE.Box3(), _sz = new THREE.Vector3(), selSize = 0;
+
+// warna sorot: oranye = dipilih, biru = hover; housing base dibuat tembus pandang saat komponen di dalamnya dipilih
+function stateOf(m){
+  var lb = m.userData.label;
+  if(selLabel && lb===selLabel) return 'sel';
+  if(hovLabel && lb===hovLabel) return 'hov';
+  if(selLabel) return 'ghost';   // x-ray: komponen lain transparan supaya yang dipilih kelihatan
+  return '';
+}
+function refreshHL(){
+  labelMeshes.forEach(function(m){
+    var st = stateOf(m);
+    if(m._hl === st) return;
+    if(!m._orig) m._orig = m.material;
+    if(m.material !== m._orig) m.material.dispose();
+    m._hl = st;
+    if(!st){ m.material = m._orig; m.renderOrder = 0; return; }
+    var mt = m._orig.clone();
+    if(st==='ghost'){ mt.transparent = true; mt.opacity = .08; mt.depthWrite = false; }
+    else if(st==='sel'){ if(mt.color) mt.color.set(0xff7a1a); mt.map = null; mt.emissive = new THREE.Color(0xff5a00); mt.emissiveIntensity = .35; mt.metalness = 0; mt.roughness = .6; mt.transparent = true; mt.opacity = 1; mt.depthTest = false; mt.depthWrite = false; mt.toneMapped = false; mt.envMapIntensity = .25; }  // transparent supaya ikut digambar setelah komponen ghost
+    else { mt.emissive = new THREE.Color(0x1f6feb); mt.emissiveIntensity = .3; }
+    m.material = mt;
+    m.renderOrder = st==='sel' ? 999 : 0;   // komponen terpilih digambar paling atas
+  });
+  document.querySelectorAll('.ci').forEach(function(el){
+    el.classList.toggle('hl', el.dataset.label===hovLabel);
+    el.classList.toggle('sel', el.dataset.label===selLabel);
+  });
+}
+function fillTip(ud){
+  document.getElementById('tname').textContent = ud.label;
+  var tl = document.getElementById('tlayer');
+  tl.textContent = ud.layer;
+  tl.style.background = (ud.lc||'#1f6feb')+'22';
+  tl.style.color = '#0B1F4B';
+  document.getElementById('tdesc').textContent = ud.desc||'';
+  document.getElementById('tspec').textContent = ud.spec||'';
+}
+function udOf(label){ for(var i=0;i<labelMeshes.length;i++) if(labelMeshes[i].userData.label===label) return labelMeshes[i].userData; return null; }
+function pinTip(){
+  var ud = selLabel && udOf(selLabel);
+  if(!ud){ tip.classList.remove('vis','pin'); return; }
+  fillTip(ud); tip.style.left=''; tip.style.top='';
+  tip.classList.add('vis','pin');
+}
+// pilih komponen; focus=true → bongkar layer, kamera mendekat ke komponen itu
+function selectPart(label, focus){
+  selLabel = label;
+  if(label && focus){
+    setAll(true); autoRot = false; zoomGoal = 'fit';
+  } else if(!label){ zoomGoal = 1.3; }
+  refreshHL(); pinTip();
+}
+window.__selectPart = selectPart;
 
 cv.addEventListener('mousemove', function(e){
   var now = Date.now(); if(now-lastHT < 40) return; lastHT = now;
   mouse2.set((e.clientX/innerWidth)*2-1, -(e.clientY/innerHeight)*2+1);
   raycaster.setFromCamera(mouse2, cam);
-  var hits = raycaster.intersectObjects(labelMeshes);
-  if(hits.length){
-    var h = hits[0].object;
-    if(h !== hovM){
-      if(hovM && hovM._origMat) hovM.material = hovM._origMat;
-      hovM = h;
-      hovM._origMat = hovM.material;
-      hovM._origEI = hovM.material.emissiveIntensity || 0;
-      hovM.material = hovM.material.clone();
-      hovM.material.emissive = new THREE.Color(0x1f6feb);
-      hovM.material.emissiveIntensity = Math.max(hovM._origEI, 0.3);
-    }
-    var ud = h.userData;
-    document.getElementById('tname').textContent = ud.label;
-    var tl = document.getElementById('tlayer');
-    tl.textContent = ud.layer;
-    tl.style.background = (ud.lc||'#1f6feb')+'22';
-    tl.style.color = ud.lc||'#58a6ff';
-    document.getElementById('tdesc').textContent = ud.desc||'';
-    document.getElementById('tspec').textContent = ud.spec||'';
-    tip.style.left = Math.min(e.clientX+16, innerWidth-240)+'px';
-    tip.style.top  = Math.max(e.clientY-14, 10)+'px';
+  var hits = raycaster.intersectObjects(labelMeshes.filter(function(m){ return m._hl!=='ghost'; }));
+  var h = hits.length ? hits[0].object : null;
+  var lb = h ? h.userData.label : null;
+  if(lb !== hovLabel){ hovLabel = lb; refreshHL(); }
+  if(h){
+    fillTip(h.userData); tip.classList.remove('pin');
+    tip.style.left = Math.min(e.clientX+16, innerWidth-260)+'px';
+    tip.style.top  = Math.max(e.clientY-14, 64)+'px';
     tip.classList.add('vis');
-    document.querySelectorAll('.ci').forEach(function(el){
-      el.classList.toggle('hl', ud.label && el.dataset.comp && ud.label.indexOf(el.dataset.comp.split(' ')[0])>=0);
-    });
-  } else {
-    if(hovM){ if(hovM._origMat) hovM.material = hovM._origMat; hovM=null; }
-    tip.classList.remove('vis');
-    document.querySelectorAll('.ci').forEach(function(el){ el.classList.remove('hl'); });
-  }
+  } else pinTip();
 });
-cv.addEventListener('mouseleave', function(){ tip.classList.remove('vis'); });
+cv.addEventListener('mouseleave', function(){ if(hovLabel){ hovLabel=null; refreshHL(); } pinTip(); });
 
 // ═══ MOUSE CONTROLS ═════════════════════════════════
 var drag=false, lx=0, ly=0, rotX=.3, rotY=-.45, zoom=1.3, ltd=0;
@@ -251,15 +303,8 @@ cv.addEventListener('pointerdown', function(e){ drag=true; lx=e.clientX; ly=e.cl
 window.addEventListener('pointerup', function(e){
   if(!moved && e.target===cv){
     raycaster.setFromCamera(new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1), cam);
-    var allMeshes=[]; pivot.traverse(function(m){ if(m.isMesh) allMeshes.push(m); });
-    var hits2 = raycaster.intersectObjects(allMeshes);
-    if(hits2.length){
-      var hit = hits2[0].object;
-      LAYERS.forEach(function(l){
-        var found=false; l.group.traverse(function(c){ if(c===hit)found=true; });
-        if(found && l.id!=='base') toggle(l);
-      });
-    }
+    var hits2 = raycaster.intersectObjects(labelMeshes.filter(function(m){ return m._hl!=='ghost'; }));
+    selectPart(hits2.length ? hits2[0].object.userData.label : null, false);
   }
   drag=false;
 });
@@ -269,7 +314,7 @@ window.addEventListener('pointermove', function(e){
   rotY += (e.clientX-lx)*.005; rotX += (e.clientY-ly)*.003;
   rotX = Math.max(-.65, Math.min(.85, rotX)); lx=e.clientX; ly=e.clientY;
 });
-cv.addEventListener('wheel', function(e){ zoom+=e.deltaY*.001; zoom=Math.max(.32,Math.min(3,zoom)); },{passive:true});
+cv.addEventListener('wheel', function(e){ zoomGoal=null; zoom+=e.deltaY*.001; zoom=Math.max(.32,Math.min(3,zoom)); },{passive:true});
 cv.addEventListener('touchstart', function(e){
   if(e.touches.length===1){ drag=true; lx=e.touches[0].clientX; ly=e.touches[0].clientY; autoRot=false; }
   if(e.touches.length===2) ltd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
@@ -277,7 +322,7 @@ cv.addEventListener('touchstart', function(e){
 cv.addEventListener('touchmove', function(e){
   e.preventDefault();
   if(e.touches.length===1&&drag){ rotY+=(e.touches[0].clientX-lx)*.005; rotX+=(e.touches[0].clientY-ly)*.003; rotX=Math.max(-.65,Math.min(.85,rotX)); lx=e.touches[0].clientX; ly=e.touches[0].clientY; }
-  if(e.touches.length===2){ var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); zoom+=(ltd-d)*.005; zoom=Math.max(.32,Math.min(3,zoom)); ltd=d; }
+  if(e.touches.length===2){ zoomGoal=null; var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); zoom+=(ltd-d)*.005; zoom=Math.max(.32,Math.min(3,zoom)); ltd=d; }
 },{passive:false});
 cv.addEventListener('touchend', function(){ drag=false; });
 
@@ -285,7 +330,7 @@ cv.addEventListener('touchend', function(){ drag=false; });
 var _v3 = new THREE.Vector3();
 function updateFL(l){
   var el = document.getElementById('fl-'+l.id);
-  if(!l.on||l.id==='base'){ el.classList.remove('vis'); return; }
+  if(!l.on||l.id==='base'||selLabel){ el.classList.remove('vis'); return; }
   _v3.set(0, l.curY+(l.labelY||0)+10, 0).applyQuaternion(pivot.quaternion).project(cam);
   el.style.left = ((_v3.x+1)/2*innerWidth-45)+'px';
   el.style.top  = ((-_v3.y+1)/2*innerHeight-10)+'px';
@@ -307,7 +352,17 @@ function frame(t){
   });
   var _pl = LAYERS[2]; heaterWires.forEach(function(w){ w.visible = _pl.curY < 2; });
   pivot.rotation.x = rotX; pivot.rotation.y = rotY;
-  cam.position.set(240*zoom, 180*zoom, 340*zoom); cam.lookAt(0,0,0);
+  pivot.updateMatrixWorld(true);
+  focusGoal.set(0,0,0);
+  if(selLabel){
+    _bb.makeEmpty();
+    labelMeshes.forEach(function(m){ if(m.userData.label===selLabel) _bb.expandByObject(m); });
+    if(!_bb.isEmpty()){ _bb.getCenter(focusGoal); _bb.getSize(_sz); selSize = Math.max(_sz.x,_sz.y,_sz.z); }
+  }
+  focusCur.lerp(focusGoal, .08);
+  if(zoomGoal==='fit') zoomGoal = selSize ? Math.max(.3, Math.min(1.2, selSize/150 + .3)) * (innerWidth < 700 ? 2 : 1) : .8;
+  if(zoomGoal!==null){ zoom += (zoomGoal-zoom)*.08; if(Math.abs(zoomGoal-zoom)<.004) zoomGoal=null; }
+  cam.position.set(focusCur.x+240*zoom, focusCur.y+180*zoom, focusCur.z+340*zoom); cam.lookAt(focusCur);
   renderer.render(scene, cam);
 }
 frame(0);

@@ -79,6 +79,7 @@ function start(){
 }
 function finish(kind){
   var temp=T.endTemp();
+  var sum=$('simSum'); sum.classList.remove('flash'); void sum.offsetWidth; sum.classList.add('flash');
   $('btnStart').textContent='Mulai Pemanasan';
   if(kind==='ready'){
     simState='ready'; elStatus.className='chip ready'; elStatusT.textContent='Target tercapai (estimasi)';
@@ -103,3 +104,10 @@ $('btnReset').onclick=reset;
 T.subs.push(function(){ elEst.textContent='Durasi simulasi '+S().duration_min+' menit'; reset(); });
 elEst.textContent='Durasi simulasi '+S().duration_min+' menit'; reset();
 setPage('home');
+// isi angka kartu homepage dari params.js (sumber angka tunggal)
+(function(){
+  var P=window.BENTORA_PARAMS, PT=P.product_target, f=function(x,d){return x.toFixed(d).replace('.',',');};
+  var V={sessMin:f(PT.sessions_per_charge_min,1),sessMax:f(PT.sessions_per_charge_max,1),wh:f(P.hardware.battery_wh,2),
+    surf:PT.outer_surface_max_c,tmin:PT.food_temp_min_c,tmax:PT.food_temp_max_c,hmin:PT.heating_time_min_min,hmax:PT.heating_time_max_min};
+  document.querySelectorAll('[data-p]').forEach(function(el){ el.textContent=V[el.dataset.p]; });
+})();

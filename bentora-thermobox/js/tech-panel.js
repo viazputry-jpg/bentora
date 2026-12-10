@@ -12,7 +12,7 @@ const inR=(v,a,b)=>v>=a&&v<=b;
 function badge(kind,v){
  if(kind==="A")return'<span class="badge b-A">ASUMSI</span>';
  const ok=kind==="pw"?v===HW.heater_power_target_w:kind==="temp"?inR(v,PT.food_temp_min_c,PT.food_temp_max_c):kind==="dur"?inR(v,PT.heating_time_min_min,PT.heating_time_max_min):v===HW.battery_wh;
- return ok?'<span class="badge b-T">TARGET</span>':'<span class="badge b-S">'+(kind==="bat"||kind==="pw"?"ENGINEERING CHANGE":"ENGINEERING SCENARIO")+'</span>';
+ return ok?'<span class="badge b-T">TARGET</span>':'<span class="badge b-S">'+(kind==="bat"||kind==="pw"?"UBAH SPEK":"SKENARIO")+'</span>';
 }
 function mk(list,el){el.innerHTML=list.map(([k,l,u,mn,mx,st])=>`<div class="row"><label><span>${l}<span id="b_${k}"></span></span><output id="o_${k}"></output></label><input type=range id="r_${k}" min=${mn} max=${mx} step=${st}></div>`).join("");
 list.forEach(([k])=>{const r=document.getElementById("r_"+k);r.oninput=()=>{S[k]=+r.value;mark();render()}})}
@@ -45,7 +45,11 @@ function render(){
  const shown=reached?S.target_temp_c:shownTemp(endTemp());
  const habis=batteryOut();
  const k=(l,v,u,sub)=>`<div class="kpi"><small>${l} <span class="badge b-A">ESTIMASI</span></small><strong>${v}</strong> <em>${u}</em>${sub||""}</div>`;
- document.getElementById("kpis").innerHTML=k("Suhu akhir",f(shown),"°C",reached?`<br><em>maintain di target · tercapai menit ${f(tReach)}</em>`:habis?`<br><em>baterai habis di menit ${f(endMin())}</em>`:"")+k("Energi ideal ke makanan",f(r.ideal_food_energy_wh,2),"Wh")+k("Energi input dibutuhkan",f(r.required_input_energy_wh,2),"Wh",`<div class="meter"><i style="width:${Math.min(100,S.battery_wh/r.required_input_energy_wh*100||0)}%"></i></div><em>baterai ${f(S.battery_wh,2)} Wh · margin ${f(r.battery_margin_wh,2)}</em>`)+k("Daya rata-rata minimum",f(r.required_average_power_w),"W")+k("Sesi per pengisian",f(r.estimated_sessions_per_charge,2),"sesi");
+ // ringkasan utama di bawah stage (dibaca user dulu); detail teknis di daftar KPI
+ document.getElementById("sumReady").innerHTML=reached?`±${f(tReach)} <em>menit</em>`:`<span class="no">belum tercapai</span><em>${habis?"baterai habis menit "+f(endMin()):"dalam "+S.duration_min+" menit"}</em>`;
+ document.getElementById("sumTemp").innerHTML=`${f(shown)} <em>°C · target ${S.target_temp_c}°C</em>`;
+ document.getElementById("sumSess").innerHTML=`±${f(r.estimated_sessions_per_charge,1)} <em>kali pemanasan</em>`;
+ document.getElementById("kpis").innerHTML=k("Energi ideal ke makanan",f(r.ideal_food_energy_wh,2),"Wh")+k("Energi input dibutuhkan",f(r.required_input_energy_wh,2),"Wh",`<div class="meter"><i style="width:${Math.min(100,S.battery_wh/r.required_input_energy_wh*100||0)}%"></i></div><em>baterai ${f(S.battery_wh,2)} Wh · margin ${f(r.battery_margin_wh,2)}</em>`)+k("Daya rata-rata minimum",f(r.required_average_power_w),"W")+k("Sesi per pengisian (2 desimal)",f(r.estimated_sessions_per_charge,2),"sesi");
  chart(reached,tReach,shown,habis);
  TECH.subs.forEach(fn=>fn(r));
 }

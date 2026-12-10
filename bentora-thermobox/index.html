@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bentora ThermoBox · Interaktif</title>
-<link rel="stylesheet" href="css/styles.css?v=20261210d">
+<link rel="stylesheet" href="css/styles.css?v=20261210f">
 </head>
 <body>
 
@@ -63,6 +63,34 @@
       <span class="chip2">Target <b>45–55°C</b></span>
     </div>
 
+    <!-- Jawaban untuk keberatan terbesar dari user testing -->
+    <section class="qa" aria-label="Pertanyaan yang sering muncul">
+      <div class="qcard">
+        <div class="qi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><path d="M6 10v4M10 10v4"/></svg></div>
+        <small>Baterai</small>
+        <h4>±<span data-p="sessMin"></span>–<span data-p="sessMax"></span>x pemanasan per sekali cas</h4>
+        <p>Baterai 3S <span data-p="wh"></span> Wh, diisi ulang lewat USB-C. Angka sesi adalah estimasi simulasi untuk 400 g makanan, belum hasil uji.</p>
+      </div>
+      <div class="qcard">
+        <div class="qi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <small>Keamanan</small>
+        <h4>4 lapis pengaman baterai &amp; panas</h4>
+        <p>BMS 3S, fuse, sensor NTC, dan thermal cutoff yang memutus heater otomatis. Target suhu permukaan luar di bawah <span data-p="surf"></span>°C.</p>
+      </div>
+      <div class="qcard">
+        <div class="qi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v13H3z"/><path d="M3 12h18"/><path d="M8 4h8"/></svg></div>
+        <small>Konstruksi</small>
+        <h4>Elektronik terpisah dari makanan</h4>
+        <p>Wadah stainless 304 bisa dilepas dan dicuci. Baterai dan PCB tertutup di base, dengan lapisan insulasi yang mengarahkan panas ke makanan, bukan ke baterai.</p>
+      </div>
+      <div class="qcard">
+        <div class="qi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c0 3-3 4-3 7a3 3 0 0 0 6 0c0-3-3-4-3-7z"/><path d="M5 21h14"/></svg></div>
+        <small>Beda dengan termos</small>
+        <h4>Memanaskan, bukan cuma menahan panas</h4>
+        <p>Termos menahan panas yang sudah ada, lalu makanan pelan-pelan dingin. ThermoBox memanaskan ulang ke <span data-p="tmin"></span>–<span data-p="tmax"></span>°C dalam target <span data-p="hmin"></span>–<span data-p="hmax"></span> menit, kapan pun kamu mau makan.</p>
+      </div>
+    </section>
+
   </div>
 </div>
 
@@ -89,7 +117,7 @@
   <div class="td" id="tdesc"></div>
   <div class="ts" id="tspec"></div>
 </div>
-<div id="hint" class="v-only">Hover komponen untuk detail<br>Drag untuk putar · Scroll untuk zoom</div>
+<div id="hint" class="v-only">Klik nama atau bagian 3D untuk detail<br>Drag untuk putar · Scroll untuk zoom</div>
 </div>
 
 <!-- ================= SIMULATION ================= -->
@@ -179,6 +207,12 @@
         </svg>
       </div>
       <div class="narr" id="simNarr"><b>Siaga.</b> Tekan <b>Mulai Pemanasan</b> untuk menyalakan heater polyimide.</div>
+      <div class="simsum" id="simSum">
+        <div class="ss"><small>Makanan siap dalam</small><strong id="sumReady">–</strong></div>
+        <div class="ss"><small>Suhu akhir</small><strong id="sumTemp">–</strong></div>
+        <div class="ss"><small>Pemakaian per sekali cas</small><strong id="sumSess">–</strong></div>
+        <p class="ssnote" id="simLimit">Angka di atas estimasi model simulasi dari asumsi, belum hasil uji prototipe fisik.</p>
+      </div>
     </section>
 
     <div class="simbody">
@@ -190,7 +224,7 @@
         <div class="stepf" id="stp4"><div class="n">4</div><div><div class="t">Siap disantap</div><div class="d">Suhu target tercapai, kontrol PWM menahan daya, LED hijau menyala.</div></div></div>
       </div>
 
-      <h3 class="sech">Hasil simulasi <span>estimasi</span></h3>
+      <h3 class="sech">Detail perhitungan <span>estimasi</span></h3>
       <div class="simres">
       <div class="card chartcard"><h2>Kurva suhu makanan</h2><svg id="chart" viewBox="0 0 640 260"></svg><p class="note">Angka masih perkiraan simulasi, belum diuji pada produk asli.</p></div>
       <div class="kpis" id="kpis"></div>
@@ -211,11 +245,11 @@
 <script src="js/three.min.js"></script>
 <script src="js/GLTFLoader.js"></script>
 <script src="js/RoomEnvironment.js"></script>
-<script src="js/viewer.js?v=20261210d"></script>
+<script src="js/viewer.js?v=20261210f"></script>
 <script src="js/scroll-hero.js?v=20261210e"></script>
 <script src="js/params.js?v=20261209a"></script>
 <script src="js/sim-engine.js?v=20261209a"></script>
-<script src="js/tech-panel.js?v=20261209a"></script>
-<script src="js/app.js?v=20261210c"></script>
+<script src="js/tech-panel.js?v=20261210f"></script>
+<script src="js/app.js?v=20261210f"></script>
 </body>
 </html>
