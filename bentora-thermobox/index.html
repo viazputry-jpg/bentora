@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bentora ThermoBox · Interaktif</title>
-<link rel="stylesheet" href="css/styles.css?v=20261210b">
+<link rel="stylesheet" href="css/styles.css?v=20261210c">
 </head>
 <body>
 
@@ -23,10 +23,11 @@
   <div class="sp"></div>
   <div id="navright">
     <div class="tabs">
+      <button class="tab" id="btnHome">Beranda</button>
       <button class="tab" id="tabView">Rakit &amp; Bongkar</button>
       <button class="tab" id="tabSim">Simulasi</button>
     </div>
-    <button class="ghost" id="btnHome">Beranda</button>
+    <button id="goView" hidden></button><button id="goSim" hidden></button>
   </div>
 </div>
 
@@ -41,10 +42,9 @@
         <div class="scrolly-load" id="scrollyLoad">Memuat model 3D…</div>
         <div class="scrolly-hero" id="scrollyHero">
           <h1 class="htitle">Makan Hangat,<br><span>Di Mana Saja.</span></h1>
-          <p class="hsub">Kotak bekal pemanas mandiri bertenaga baterai. Jelajahi komponennya dalam 3D atau lihat simulasi cara kerjanya.</p>
+          <p class="hsub">Kotak bekal self heating bertenaga baterai. Jelajahi komponennya dalam 3D atau lihat simulasi cara kerjanya.</p>
         </div>
         <div class="scrolly-caps">
-          <div class="scap scap-hint" data-from="0" data-to="0.16"><small>Scroll untuk membongkar ↓</small></div>
           <div class="scap" data-from="0.22" data-to="0.40"><small>Lapisan atas</small><h3>Tutup PP transparan &amp; gasket silikon</h3><p>Katup uap geser dan 4 latch menjaga makanan tetap rapat.</p></div>
           <div class="scap" data-from="0.42" data-to="0.60"><small>Wadah</small><h3>Stainless steel 304</h3><p>Food-grade, bebas BPA, bisa dilepas dan dicuci.</p></div>
           <div class="scap" data-from="0.62" data-to="0.80"><small>Sistem pemanas</small><h3>Heater polyimide 12V · ±60W</h3><p>Pelat aluminium meratakan panas, NTC &amp; thermal cutoff menjaga suhu 45–55°C.</p></div>
@@ -54,17 +54,6 @@
       </div>
     </section>
 
-
-    <div class="hbtns">
-      <button class="bigbtn pr" id="goView">
-        <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></span>
-        <span class="tx">Rakit &amp; Bongkar<small>Bedah 3D tiap komponen</small></span>
-      </button>
-      <button class="bigbtn" id="goSim">
-        <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1456D9" stroke-width="2"><path d="M12 3c0 3-3 4-3 7a3 3 0 0 0 6 0c0-3-3-4-3-7z"/><path d="M6 21h12"/></svg></span>
-        <span class="tx">Simulasi Pemanasan<small>Lihat cara kerjanya</small></span>
-      </button>
-    </div>
 
     <div class="chips">
       <span class="chip2"><b>190×130×72</b> mm</span>
@@ -87,14 +76,10 @@
   <h3>Komponen</h3>
   <div id="ll"></div>
   <div class="help">
-    <b>Cara pakai</b><br>· Hover komponen untuk lihat detail<br>· Klik layer / model untuk melepas<br>· Drag untuk putar · Scroll untuk zoom
-  </div>
-  <div class="help">
     <b>Indikator LED</b>
     <div class="legrow"><span class="legdot" style="background:#ff3b3b"></span> Merah: sedang mengisi daya</div>
     <div class="legrow"><span class="legdot" style="background:#20b24b"></span> Hijau: makanan siap (45–55°C)</div>
     <div class="legrow"><span class="legdot" style="background:#fff;border:1px solid var(--bd)"></span> Putih: pemanasan aktif</div>
-    <b>Tombol</b><br>· Power: tekan 1× mulai panas, tekan lagi berhenti<br>· Katup uap: geser atur pelepasan uap
   </div>
 </div>
 <div id="tip" class="v-only">
@@ -102,13 +87,6 @@
   <span class="tl" id="tlayer"></span>
   <div class="td" id="tdesc"></div>
   <div class="ts" id="tspec"></div>
-</div>
-<div id="specbar" class="v-only">
-  <span class="dim">190 × 130 × 72 mm</span>
-  <span class="sp2">Heater film polyimide 12V · ±60W</span>
-  <span class="sp2">Baterai 3S 11,1V · 5500mAh · 61,05Wh</span>
-  <span class="sp2">NTC + MOSFET/PWM · BMS 3S + Thermal Cutoff + Fuse</span>
-  <span class="sp2">Target 45–55°C · ≈10,5–15,7 mnt/sesi</span>
 </div>
 <div id="hint" class="v-only">Hover komponen untuk detail<br>Drag untuk putar · Scroll untuk zoom</div>
 </div>
@@ -232,11 +210,11 @@
 <script src="js/three.min.js"></script>
 <script src="js/GLTFLoader.js"></script>
 <script src="js/RoomEnvironment.js"></script>
-<script src="js/viewer.js?v=20261210c"></script>
-<script src="js/scroll-hero.js?v=20261210b"></script>
+<script src="js/viewer.js?v=20261210d"></script>
+<script src="js/scroll-hero.js?v=20261210c"></script>
 <script src="js/params.js?v=20261209a"></script>
 <script src="js/sim-engine.js?v=20261209a"></script>
 <script src="js/tech-panel.js?v=20261209a"></script>
-<script src="js/app.js?v=20261210b"></script>
+<script src="js/app.js?v=20261210c"></script>
 </body>
 </html>

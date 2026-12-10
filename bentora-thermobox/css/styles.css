@@ -27,11 +27,14 @@ h1,h2,h3,.fh{font-family:var(--fh)}
 .btext b span{color:var(--blue)}
 .btext small{display:block;font-size:10px;color:var(--slate);font-weight:500}
 .sp{flex:1}
-#navright{display:none;align-items:center;gap:10px}
-.tabs{display:flex;gap:6px;background:var(--sky);padding:4px;border-radius:11px}
-.tab{padding:7px 14px;border-radius:8px;font-size:12.5px;font-weight:600;font-family:var(--fh);cursor:pointer;
-  border:none;background:transparent;color:var(--navy);transition:all .15s;white-space:nowrap}
-.tab.on{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(20,86,217,.3)}
+#navright{display:flex;align-items:center;gap:10px}
+.tabs{display:flex;gap:22px;align-items:stretch;height:56px}
+.tab{position:relative;padding:0 2px;font-size:13px;font-weight:600;font-family:var(--fh);cursor:pointer;border:none;background:none;color:var(--slate);transition:color .15s;white-space:nowrap}
+.tab::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:var(--blue);transform:scaleX(0);transition:transform .2s}
+.tab:hover{color:var(--navy)}
+.tab.on{color:var(--blue)}
+.tab.on::after{transform:scaleX(1)}
+@media(max-width:560px){.tabs{gap:14px}.tab{font-size:12px}.btext small{display:none}}
 .ghost{background:none;border:none;color:var(--slate);font-size:12px;font-weight:600;font-family:var(--fh);cursor:pointer}
 .ghost:hover{color:var(--blue)}
 
@@ -124,7 +127,7 @@ h1,h2,h3,.fh{font-family:var(--fh)}
   border-top:1px solid var(--bd);padding:9px 16px;display:flex;align-items:center;gap:10px;z-index:25;font-size:10px;color:var(--slate);flex-wrap:wrap}
 #specbar .dim{color:var(--steam);font-weight:600;font-family:var(--fh)}
 .sp2{background:var(--sky);border:1px solid var(--skyD);border-radius:6px;padding:3px 9px;font-size:9.5px;font-weight:500;color:var(--navy)}
-#hint{position:fixed;bottom:46px;right:14px;font-size:9.5px;color:#9fb0cf;z-index:25;text-align:right;line-height:1.6;pointer-events:none}
+#hint{position:fixed;bottom:14px;right:14px;font-size:9.5px;color:#9fb0cf;z-index:25;text-align:right;line-height:1.6;pointer-events:none}
 
 /* ================= TAB 2 : simulation (simplified) ================= */
 #sim{position:fixed;top:56px;left:0;right:0;bottom:0;background:var(--bg);z-index:50;overflow-y:auto;display:none}

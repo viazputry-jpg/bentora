@@ -2,7 +2,7 @@
 // ═══ RENDERER + SCENE ═══════════════════════════════
 const cv = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputEncoding = THREE.sRGBEncoding;
@@ -28,7 +28,7 @@ window.addEventListener('resize', onR); onR();
 scene.add(new THREE.HemisphereLight(0xbfd2f5, 0x25304a, 0.8));
 const sun = new THREE.DirectionalLight(0xffffff, 1.0);
 sun.position.set(200, 320, 250); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(1024, 1024);
 sun.shadow.camera.left = -300; sun.shadow.camera.right = 300;
 sun.shadow.camera.top = 300; sun.shadow.camera.bottom = -300;
 scene.add(sun);
@@ -201,7 +201,7 @@ document.getElementById('bAsm').onclick = function(){
 // ═══ TOOLTIP ════════════════════════════════════════
 var tip=document.getElementById('tip');
 var labelMeshes = [];
-loadModel();
+var modelRequested = false;   // glb baru dimuat saat halaman Rakit & Bongkar pertama kali dibuka
 var raycaster = new THREE.Raycaster(), mouse2 = new THREE.Vector2();
 var hovM = null, lastHT = 0;
 
@@ -297,6 +297,7 @@ window.__view3d = { active:true, resize:onR };
 function frame(t){
   requestAnimationFrame(frame);
   if(!window.__view3d.active) return;        // paused on simulation tab
+  if(!modelRequested && t>0){ modelRequested = true; loadModel(); }
   if(autoRot) rotY = t * .00025;
   LAYERS.forEach(function(l){
     var tgt = l.on ? l.homeY+l.explOff : l.homeY;

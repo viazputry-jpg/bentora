@@ -7,7 +7,7 @@ function setPage(pg){
   home.style.display = pg==='home'?'block':'none';
   simPage.style.display = pg==='sim'?'block':'none';
   document.getElementById('viewPage').style.display = pg==='view'?'block':'none';
-  navright.style.display = pg==='home'?'none':'flex';
+  document.getElementById('btnHome').classList.toggle('on', pg==='home');
   tabView.classList.toggle('on', pg==='view');
   tabSim.classList.toggle('on', pg==='sim');
   if(window.__view3d){
