@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bentora ThermoBox · Interaktif</title>
-<link rel="stylesheet" href="css/styles.css?v=20261209a">
+<link rel="stylesheet" href="css/styles.css?v=20261210a">
 </head>
 <body>
 
@@ -61,6 +61,23 @@
       <span class="chip2">Baterai 3S <b>11,1V · 5500mAh</b> · 61,05Wh</span>
       <span class="chip2">Target <b>45–55°C</b></span>
     </div>
+
+    <!-- SCROLL 3D: ThermoBox muter + exploded sesuai scroll -->
+    <section class="scrolly" id="scrolly">
+      <div class="scrolly-pin">
+        <div class="scrolly-glow"></div>
+        <canvas id="scrollyCanvas" aria-label="Model 3D Bentora ThermoBox"></canvas>
+        <div class="scrolly-load" id="scrollyLoad">Memuat model 3D…</div>
+        <div class="scrolly-caps">
+          <div class="scap" data-from="0" data-to="0.18"><small>Scroll untuk membongkar</small><h3>Satu kotak.<br><span>Semua di dalamnya.</span></h3></div>
+          <div class="scap" data-from="0.22" data-to="0.40"><small>Lapisan atas</small><h3>Tutup PP transparan &amp; gasket silikon</h3><p>Katup uap geser dan 4 latch menjaga makanan tetap rapat.</p></div>
+          <div class="scap" data-from="0.42" data-to="0.60"><small>Wadah</small><h3>Stainless steel 304</h3><p>Food-grade, bebas BPA, bisa dilepas dan dicuci.</p></div>
+          <div class="scap" data-from="0.62" data-to="0.80"><small>Sistem pemanas</small><h3>Heater polyimide 12V · ±60W</h3><p>Pelat aluminium meratakan panas, NTC &amp; thermal cutoff menjaga suhu 45–55°C.</p></div>
+          <div class="scap" data-from="0.82" data-to="1.01"><small>Tenaga</small><h3>Baterai 3S 11,1V · 5500mAh</h3><p>BMS, fuse, dan port USB-C di dasar kotak.</p><button class="btn pr" id="scrollyGo">Bedah tiap komponen →</button></div>
+        </div>
+        <div class="scrolly-bar"><i id="scrollyBar"></i></div>
+      </div>
+    </section>
 
     <div class="gallery">
       <div class="gcard">
@@ -232,6 +249,9 @@
 
 <script src="js/three.min.js"></script>
 <script src="js/viewer.js"></script>
+<script src="js/GLTFLoader.js"></script>
+<script src="js/RoomEnvironment.js"></script>
+<script src="js/scroll-hero.js?v=20261210a"></script>
 <script src="js/params.js?v=20261209a"></script>
 <script src="js/sim-engine.js?v=20261209a"></script>
 <script src="js/tech-panel.js?v=20261209a"></script>

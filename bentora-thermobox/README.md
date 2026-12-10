@@ -16,8 +16,11 @@ bentora-thermobox/
 ├── js/
 │   ├── three.min.js    # library Three.js (r128)
 │   ├── viewer.js       # scene 3D (model, explode/assemble, tooltip)
+│   ├── scroll-hero.js  # homepage: ThermoBox muter + exploded mengikuti scroll
+│   ├── GLTFLoader.js   # loader .glb (Three.js r128 examples)
+│   ├── RoomEnvironment.js # lighting environment (Three.js r128 examples)
 │   └── app.js          # navigasi halaman + logika simulasi
-├── assets/             # gambar produk (hero, exploded, tray)
+├── assets/             # gambar produk + bentora_thermobox.glb (model 3D dari Blender)
 └── fonts/              # Poppins & Inter (.woff2)
 ```
 
