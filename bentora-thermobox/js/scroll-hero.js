@@ -9,12 +9,13 @@
   if(!section||!canvas||!home||!window.THREE||!THREE.GLTFLoader) return;
 
   var PEAK=2.3;                 // detik: posisi terbongkar penuh di animasi glb
-  var EXPLODE_FROM=0.18, EXPLODE_TO=0.78;   // bagian scroll (0..1) tempat animasi bongkar berjalan
+  var EXPLODE_FROM=0.16, EXPLODE_TO=0.36;   // bagian scroll (0..1) tempat animasi bongkar berjalan
   var caps=[].slice.call(section.querySelectorAll('.scap'));
   var bar=document.getElementById('scrollyBar');
   var loadEl=document.getElementById('scrollyLoad');
   var glow=section.querySelector('.scrolly-glow');
   var heroTxt=document.getElementById('scrollyHero');
+  var fadeEl=document.getElementById('scrollyFade');
   var goBtn=document.getElementById('scrollyGo');
   if(goBtn) goBtn.onclick=function(){ var b=document.getElementById('goView'); if(b) b.click(); };
 
@@ -36,6 +37,27 @@
   var mixer=null, model=null, radius=0.2, center=new THREE.Vector3(), heaterWires=[];
 
   var cur=0, target=0, ready=false, dirty=true;
+  // titik fokus kamera per komponen (diisi setelah glb dimuat), dicocokkan dengan nama objek Blender
+  var FOCUS=[
+    {re:/^(Lid_|Latch_)/, y:0, r:0.1},
+    {re:/^Tray_/, y:0, r:0.1},
+    {re:/^(Heat_|Polyimide|Heater_|NTC|Thermal)/, y:0, r:0.1},
+    {re:/^(Base_|Battery|BMS|Fuse|USBC|Wire)/, y:0, r:0.1}
+  ];
+  var CROP=0.82;   // < 1 = komponen sedikit kepotong layar (lebih dekat)
+  // [progress scroll, fokus]: -1 = seluruh produk, 0..3 = indeks FOCUS
+  var KEYS=[[0,-1],[0.34,-1],[0.40,0],[0.45,0],[0.52,1],[0.60,1],[0.67,2],[0.75,2],[0.83,3],[1,3]];
+  function focusAt(p){
+    function val(k){ return k<0?{y:0,r:radius}:{y:FOCUS[k].y,r:FOCUS[k].r*CROP}; }
+    for(var i=1;i<KEYS.length;i++){
+      if(p<=KEYS[i][0]){
+        var a=val(KEYS[i-1][1]), b=val(KEYS[i][1]);
+        var t=(p-KEYS[i-1][0])/((KEYS[i][0]-KEYS[i-1][0])||1); t=t*t*(3-2*t);
+        return {y:lerp(a.y,b.y,t), r:lerp(a.r,b.r,t)};
+      }
+    }
+    return val(KEYS[KEYS.length-1][1]);
+  }
   function clamp(v,a,b){return v<a?a:v>b?b:v;}
   function ease(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
   function lerp(a,b,t){return a+(b-a)*t;}
@@ -58,6 +80,17 @@
       center.y=lerp(center.y,sph.center.y,0.5);
       model.position.sub(center);
       pivot.add(model);
+      // ukur tiap kelompok komponen saat terbongkar penuh -> titik fokus kamera
+      var rx=pivot.rotation.x, ry=pivot.rotation.y; pivot.rotation.set(0,0,0);
+      mixer.setTime(PEAK); pivot.updateMatrixWorld(true);
+      FOCUS.forEach(function(f){
+        var b=new THREE.Box3();
+        model.children.forEach(function(o){ if(f.re.test(o.name)) b.expandByObject(o); });
+        if(b.isEmpty()) return;
+        var sp=new THREE.Sphere(); b.getBoundingSphere(sp);
+        f.y=sp.center.y; f.r=sp.radius;
+      });
+      mixer.setTime(0); pivot.rotation.set(rx,ry,0);
       ready=true; dirty=true;
       if(loadEl) loadEl.style.display='none';
     },undefined,function(err){
@@ -94,18 +127,20 @@
     pivot.rotation.y=-0.55+p*Math.PI*2.5;
     pivot.rotation.x=0;
     // kamera naik sedikit saat terbongkar supaya lapisan terlihat
-    var elev=lerp(0.32,0.5,e), dist=radius/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*lerp(0.78,1.0,e);
+    var fc=focusAt(p);
+    var elev=lerp(0.32,0.5,e), dist=fc.r/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*lerp(0.78,1.0,e);
     if(camera.aspect<0.8) dist*=lerp(1.5,1.6,e);
     var intro=clamp((p-0.02)/0.12,0,1);   // 0 = awal (judul hero tampil), 1 = judul hilang
     dist*=lerp(1.12,1,intro);
-    camera.position.set(0,Math.sin(elev)*dist,Math.cos(elev)*dist);
-    camera.lookAt(0,0,0);
+    camera.position.set(0,fc.y+Math.sin(elev)*dist,Math.cos(elev)*dist);
+    camera.lookAt(0,fc.y,0);
     // desktop: geser model ke kanan saat ada caption di kiri
     var w=canvas.clientWidth, h=canvas.clientHeight;
-    var shift=(w>900)?clamp((p-0.12)/0.1,0,1)*w*0.16:0;
+    var shift=(w>900)?clamp((p-0.12)/0.1,0,1)*w*lerp(0.16,0.2,clamp((p-0.34)/0.06,0,1)):0;
     var lift=lerp(-h*0.07,(w<=900)?h*0.1:0,intro);   // awal: turunkan model di bawah judul; HP: naikkan, caption di bawah
     if(heroTxt){ heroTxt.style.opacity=(1-intro).toFixed(3); heroTxt.style.transform='translateY('+(-intro*40).toFixed(1)+'px)'; }
     if(shift>0.5||Math.abs(lift)>0.5) camera.setViewOffset(w,h,-shift,lift,w,h); else camera.clearViewOffset();
+    if(fadeEl) fadeEl.classList.toggle('on',p>0.33);
     if(glow) glow.style.marginLeft=(shift).toFixed(0)+'px';
 
     caps.forEach(function(c){
