@@ -328,9 +328,10 @@ h1,h2,h3,.fh{font-family:var(--fh)}
 @media(max-width:520px){.simbody{padding:20px 16px 24px}#sim .chartcard{padding:16px 12px}}
 
 /* ================= SCROLL 3D (homepage) ================= */
-.scrolly{position:relative;height:420vh;margin:48px -22px 0}
+.scrolly{position:relative;height:420vh;margin:-30px -22px 24px}
+.scrolly-hero{position:absolute;left:0;right:0;top:clamp(18px,4vh,44px);padding:0 22px;text-align:center;pointer-events:none;will-change:opacity,transform}
 .scrolly-pin{position:sticky;top:0;height:calc(100vh - 56px);overflow:hidden;display:flex;align-items:center;justify-content:center}
-.scrolly-glow{position:absolute;left:50%;top:52%;width:min(70vw,640px);height:min(70vw,640px);transform:translate(-50%,-50%);border-radius:50%;
+.scrolly-glow{position:absolute;left:50%;top:50%;width:min(90vw,820px);height:min(90vw,820px);transform:translate(-50%,-50%);border-radius:50%;
   background:radial-gradient(circle,rgba(20,86,217,.16) 0%,rgba(20,86,217,.06) 45%,transparent 70%);pointer-events:none}
 #scrollyCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .scrolly-load{position:absolute;bottom:18%;left:50%;transform:translateX(-50%);font-size:12px;color:var(--slate);font-weight:500}
@@ -343,14 +344,15 @@ h1,h2,h3,.fh{font-family:var(--fh)}
 .scap h3 span{color:var(--blue)}
 .scap p{color:var(--slate);font-size:14px;line-height:1.55;margin-top:10px}
 .scap .btn{margin-top:16px;font-size:13px;padding:10px 16px}
-.scap:first-child{left:50%;top:15%;text-align:center;max-width:none;transform:translate(-50%,18px)}
-.scap:first-child.on{transform:translate(-50%,0)}
+.scap.scap-hint,.scap.scap-hint.on{left:50%;top:auto;bottom:4%;text-align:center;max-width:none;transform:translateX(-50%);background:none;border:0;padding:0;backdrop-filter:none}
+.scap-hint small{color:var(--slate);animation:hintbob 1.8s ease-in-out infinite}
+@keyframes hintbob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 .scrolly-bar{position:absolute;right:22px;top:50%;width:3px;height:120px;transform:translateY(-50%);background:#dbe5f5;border-radius:3px;overflow:hidden}
 .scrolly-bar i{display:block;width:100%;height:0;background:var(--blue);border-radius:3px}
 @media(max-width:900px){
-  .scap:not(:first-child){left:50%;top:auto;bottom:22px;max-width:calc(100% - 44px);text-align:center;
+  .scap:not(.scap-hint){left:50%;top:auto;bottom:22px;max-width:calc(100% - 44px);text-align:center;
     transform:translate(-50%,18px);background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border:1px solid var(--bd);border-radius:16px;padding:14px 16px}
-  .scap:not(:first-child).on{transform:translate(-50%,0)}
+  .scap:not(.scap-hint).on{transform:translate(-50%,0)}
   .scap p{font-size:12.5px;margin-top:6px}
   .scap h3{font-size:20px}
   .scrolly-bar{right:10px}

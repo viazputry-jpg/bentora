@@ -25,7 +25,7 @@ tabSim.onclick=function(){setPage('sim');};
 
 // subtle mouse parallax on hero
 var hs=document.getElementById('heroSwing');
-home.addEventListener('mousemove',function(e){
+if(hs) home.addEventListener('mousemove',function(e){
   var dx=(e.clientX/innerWidth-.5);
   hs.style.setProperty('--mx', (dx*10).toFixed(1)+'deg');
 });

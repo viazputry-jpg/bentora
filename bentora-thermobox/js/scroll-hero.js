@@ -14,6 +14,7 @@
   var bar=document.getElementById('scrollyBar');
   var loadEl=document.getElementById('scrollyLoad');
   var glow=section.querySelector('.scrolly-glow');
+  var heroTxt=document.getElementById('scrollyHero');
   var goBtn=document.getElementById('scrollyGo');
   if(goBtn) goBtn.onclick=function(){ var b=document.getElementById('goView'); if(b) b.click(); };
 
@@ -93,15 +94,18 @@
     pivot.rotation.y=-0.55+p*Math.PI*2.5;
     pivot.rotation.x=0;
     // kamera naik sedikit saat terbongkar supaya lapisan terlihat
-    var elev=lerp(0.32,0.5,e), dist=radius/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*lerp(1.12,1.42,e);
-    if(camera.aspect<0.8) dist*=1.6;
+    var elev=lerp(0.32,0.5,e), dist=radius/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*lerp(0.78,1.0,e);
+    if(camera.aspect<0.8) dist*=lerp(1.5,1.6,e);
+    var intro=clamp((p-0.02)/0.12,0,1);   // 0 = awal (judul hero tampil), 1 = judul hilang
+    dist*=lerp(1.12,1,intro);
     camera.position.set(0,Math.sin(elev)*dist,Math.cos(elev)*dist);
     camera.lookAt(0,0,0);
     // desktop: geser model ke kanan saat ada caption di kiri
     var w=canvas.clientWidth, h=canvas.clientHeight;
     var shift=(w>900)?clamp((p-0.12)/0.1,0,1)*w*0.16:0;
-    var lift=(w<=900)?clamp((p-0.12)/0.1,0,1)*h*0.1:0;   // HP: naikkan model, caption ada di bawah
-    if(shift>0.5||lift>0.5) camera.setViewOffset(w,h,-shift,lift,w,h); else camera.clearViewOffset();
+    var lift=lerp(-h*0.07,(w<=900)?h*0.1:0,intro);   // awal: turunkan model di bawah judul; HP: naikkan, caption di bawah
+    if(heroTxt){ heroTxt.style.opacity=(1-intro).toFixed(3); heroTxt.style.transform='translateY('+(-intro*40).toFixed(1)+'px)'; }
+    if(shift>0.5||Math.abs(lift)>0.5) camera.setViewOffset(w,h,-shift,lift,w,h); else camera.clearViewOffset();
     if(glow) glow.style.marginLeft=(shift).toFixed(0)+'px';
 
     caps.forEach(function(c){
